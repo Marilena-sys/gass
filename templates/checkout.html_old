@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Riepilogo Ordine e Pagamento</h2>
+    <div class="card p-4 text-center">
+        <h5 class="mb-2">Totale prodotti: <span class="fw-bold">{{ "%.2f"|format(totale_spesa) }} €</span></h5>
+
+        {% if costo_aggiuntivo and costo_aggiuntivo > 0 %}
+        <p class="mb-1">Costo aggiuntivo: <span class="fw-bold text-danger">+ {{ "%.2f"|format(costo_aggiuntivo) }} €</span></p>
+        {% endif %}
+
+        {% if quota_mensile and quota_mensile > 0 %}
+        <p class="mb-1">Quota associativa mensile: <span class="fw-bold text-danger">+ {{ "%.2f"|format(quota_mensile) }} €</span></p>
+        {% endif %}
+
+        <hr>
+
+        <h4 class="mb-3">Totale da pagare: <span class="fw-bold text-success">{{ "%.2f"|format(totale_finale) }} €</span></h4>
+        
+        <form action="{{ url_for('create_checkout_session') }}" method="POST">
+            <button type="submit" id="checkout-button" class="btn btn-success btn-lg mt-3">Procedi al Pagamento</button>
+        </form>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+{% endblock %}

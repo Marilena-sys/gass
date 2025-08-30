@@ -1,0 +1,19 @@
+
+    {% extends "base.html"%}
+    {% block content %}
+    <h1>Login</h1>
+    <div class="my-5 mx-5">
+    <form method="POST" action="">
+        {{ form.hidden_tag()}}
+        {{ form.username }}
+        {{ form.password }}
+        {{ form.submit }}
+    </form>
+    <br>
+    <p class="mt-2">
+    <a href="{{ url_for('forgot_password') }}">Password dimenticata?</a>
+    </p>
+    <br>
+    <a href="{{url_for('register')}}">Non sei ancora registrato? Clicca qui</a><br>
+    </div>
+    {%endblock%}

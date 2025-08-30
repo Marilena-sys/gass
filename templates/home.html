@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="position-relative overflow-hidden p-3 p-md-5 m-md-3 text-center bg-light" style="background-image: url('{{ url_for('static', filename='images/home_background.jpg') }}'); background-size: cover; background-position: center; color: white;">
+    <div class="col-md-5 p-lg-5 mx-auto my-5 bg-dark bg-opacity-50 rounded">
+        <img src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo Gruppo di Acquisto" class="img-fluid mb-4" style="max-height: 150px;">
+        <h1 class="display-4 fw-normal">Benvenuti nel nostro Gruppo di Acquisto Solidale e Sociale</h1>
+        <p class="lead fw-normal">Siamo una comunità di consumatori consapevoli che si unisce per acquistare prodotti di alta qualità direttamente da produttori o grossisti.</p>
+        <a class="btn btn-primary" href="{{ url_for('shop') }}">Esplora i prodotti</a>
+        <a class="btn btn-secondary ms-2" href="{{ url_for('register') }}">Registrati ora</a>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <h2 class="text-center mb-4">Perché unirsi a noi?</h2>
+            <div class="card shadow-sm p-4 mb-4">
+                <p>Il nostro obiettivo non è solo il risparmio, ma la creazione di un'economia più equa e solidale. Saltiamo la catena degli intermediari per valorizzare il lavoro di chiunque voglia farne parte rispettando i propri sforzi e sacrifici quotidiani. Avrai accesso a generi alimentari freschi, genuini e spesso biologici, che arrivano direttamente sulla tua tavola.</p>
+            </div>
+
+            <h3 class="text-center mt-5 mb-4">Come Funziona? Le Nostre Semplici Regole</h3>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card h-100 p-4">
+                        <h4>1. Iscrizione</h4>
+                        <p>Per partecipare, devi essere un membro del nostro gruppo. L'iscrizione è gratuita e semplice e ti garantisce l'accesso a tutti i prodotti e ai benefici del nostro progetto.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 p-4">
+                        <h4>2. Ordini Collettivi</h4>
+                        <p>Periodicamente (a seconda degli accordi), apriamo gli ordini per diversi produttori. Puoi scegliere i prodotti che desideri direttamente dal nostro shop.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 p-4">
+                        <h4>3. Consegna</h4>
+                        <p>Una volta che l'ordine collettivo è stato completato, i prodotti vengono consegnati in un unico punto di ritiro. Ci incontriamo per la distribuzione, un momento di socialità e collaborazione.</p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100 p-4">
+                        <h4>4. Pagamenti</h4>
+                        <p>I pagamenti avvengono in modo trasparente e diretto, senza margini di profitto. L'obiettivo è dare maggior potere d'acquisto ai nostri stipendi ed ai nostri sacrifici. Nella sezione pubblicazioni potrai verificare tu stesso la trasparenza tra i prezzi pagati e quelli acquistati. </p>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-5">
+                <p class="lead">Unisciti a noi e diventa parte di un'economia che mette al centro le persone, l'ambiente e la solidarietà!</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

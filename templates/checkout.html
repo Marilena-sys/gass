@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Checkout</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            Riepilogo Spesa
+        </div>
+        <div class="card-body">
+            <p>Spesa Prodotti: <strong>{{ "%.2f"|format(totale_spesa) }} €</strong></p>
+            {% if contributo_spesa > 0 %}
+            <p>Contributo Spesa: <strong>{{ "%.2f"|format(contributo_spesa) }} €</strong></p>
+            {% endif %}
+            {% if quota_mensile > 0 %}
+            <p>Quota Associativa Mensile (Prima Spesa): <strong>{{ "%.2f"|format(quota_mensile) }} €</strong></p>
+            {% endif %}
+
+            {% if applied_coupon %}
+            <hr>
+            <p class="text-success">Coupon Applicato: <strong>{{ applied_coupon.hash_coupon }} (-{{ "%.2f"|format(coupon_discount) }} €)</strong></p>
+            <form action="{{ url_for('checkout') }}" method="POST" class="d-inline">
+                <input type="hidden" name="remove_coupon" value="true">
+                <button type="submit" class="btn btn-sm btn-outline-danger mt-2">Rimuovi Coupon</button>
+            </form>
+            {% endif %}
+            
+            <hr>
+            <h4 class="fw-bold">Totale Finale: <span class="text-success">{{ "%.2f"|format(totale_finale) }} €</span></h4>
+        </div>
+    </div>
+
+    {# Sezione per l'applicazione del coupon #}
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            Applica un Coupon
+        </div>
+        <div class="card-body">
+            {% if not applied_coupon %}
+            <form method="POST" action="{{ url_for('checkout') }}">
+                {{ form_coupon.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form_coupon.coupon_code.label(class="form-label") }}
+                    {{ form_coupon.coupon_code(class="form-control", placeholder="Inserisci il codice coupon") }}
+                    {% if form_coupon.coupon_code.errors %}
+                        <div class="alert alert-danger mt-2">
+                            {% for error in form_coupon.coupon_code.errors %}<span>{{ error }}</span>{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                {{ form_coupon.submit(class="btn btn-info text-white") }}
+            </form>
+            {% else %}
+            <div class="alert alert-success" role="alert">
+                Hai già un coupon applicato.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="d-grid gap-2 mt-4">
+        <form action="{{ url_for('create_checkout_session') }}" method="POST">
+            <button type="submit" class="btn btn-success btn-lg w-100 mb-2">Paga con Stripe</button>
+        </form>
+        <form action="{{ url_for('process_cash_order') }}" method="POST">
+            <button type="submit" class="btn btn-secondary btn-lg w-100">Paga in Contanti alla Filiale</button>
+        </form>
+        <a href="{{ url_for('mostra_carrello') }}" class="btn btn-outline-secondary btn-lg w-100 mt-2">Torna al Carrello</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+import time
+import csv
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
+from webdriver_manager.chrome import ChromeDriverManager
+
+# Configurazione
+MAX_PRODOTTI = -1  # -1 per tutti i prodotti
+BRAND_DA_ESCLUDERE = {"migro"}  # Brand da escludere (minuscolo)
+CSV_FILENAME = "prodotti.csv"
+BASE_URL = "https://www.emporioamato.it/catalogo.html?keyricerca=&keyarticolo2="
+
+# Setup del driver con soppressione degli errori
+chrome_options = Options()
+chrome_options.add_argument("--headless")
+chrome_options.add_argument("--disable-gpu")
+chrome_options.add_argument("--log-level=3")  # Livello log minimo
+chrome_options.add_experimental_option('excludeSwitches', ['enable-logging'])
+
+service = Service(ChromeDriverManager().install())
+driver = webdriver.Chrome(service=service, options=chrome_options)
+
+# Inizializza CSV
+with open(CSV_FILENAME, "w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    writer.writerow([
+        "Codice Articolo", "Descrizione", "Prezzo", "Prezzo Unitario", "Brand", 
+        "Categoria", "Badge", "Volantino", "Disponibilità", "URL Immagine",
+        "Href Immagine"
+    ])
+
+# Scraping principale
+pagina = 1
+prodotti_estratti = 0
+pagine_vuote = 0
+
+while True:
+    if MAX_PRODOTTI != -1 and prodotti_estratti >= MAX_PRODOTTI:
+        print("Raggiunto limite massimo prodotti")
+        break
+
+    print(f"Scraping pagina {pagina}...")
+    try:
+        driver.get(f"{BASE_URL}&page={pagina}")
+        time.sleep(2)  # Attesa breve per il caricamento
+    except:
+        print("Errore nel caricamento della pagina")
+        break
+
+    try:
+        prodotti = driver.find_elements(By.CLASS_NAME, "entry")
+    except:
+        prodotti = []
+    
+    if not prodotti:
+        pagine_vuote += 1
+        print(f"Pagina {pagina} vuota ({pagine_vuote}/3)")
+        if pagine_vuote >= 3:
+            break
+        pagina += 1
+        continue
+    
+    pagine_vuote = 0
+    dati_prodotti = []
+
+    for prodotto in prodotti:
+        if MAX_PRODOTTI != -1 and prodotti_estratti >= MAX_PRODOTTI:
+            break
+
+        try:
+            # Estrazione dati di base
+            url_prodotto = prodotto.find_element(By.CSS_SELECTOR, "a[href*='/articoli/']").get_attribute("href")
+            codice_articolo = url_prodotto.split("/")[-2] if url_prodotto else "N/A"
+            descrizione = url_prodotto.split("/")[-1].replace("-", " ").replace(".html", "") if url_prodotto else "N/A"
+            
+            # Estrazione altri campi con gestione errori
+            prezzo = prodotto.find_element(By.CLASS_NAME, "woocommerce-Price-amount").text.replace(",", ".") if prodotto.find_elements(By.CLASS_NAME, "woocommerce-Price-amount") else "N/A"
+            
+            prezzo_unitario = prodotto.find_element(By.CSS_SELECTOR, ".inner.bag-style span").text.replace(",", ".") if prodotto.find_elements(By.CSS_SELECTOR, ".inner.bag-style span") else "N/A"
+            
+            img_url = prodotto.find_element(By.CSS_SELECTOR, "img.woo-entry-image-main").get_attribute("src") if prodotto.find_elements(By.CSS_SELECTOR, "img.woo-entry-image-main") else "N/A"
+            
+            brand = prodotto.find_element(By.CLASS_NAME, "pw_brand_product_list").text.strip() if prodotto.find_elements(By.CLASS_NAME, "pw_brand_product_list") else "N/A"
+            
+            if brand.lower() in BRAND_DA_ESCLUDERE:
+                continue
+
+            categoria = prodotto.find_element(By.CSS_SELECTOR, ".product-category a").text.strip() if prodotto.find_elements(By.CSS_SELECTOR, ".product-category a") else "N/A"
+            
+            badge_text = prodotto.find_element(By.CLASS_NAME, "prd-badge2").text.strip() if prodotto.find_elements(By.CLASS_NAME, "prd-badge2") else "N/A"
+            volantino = "Sì" if "VOLANTINO" in badge_text.upper() else "No"
+
+            # Aggiungi prodotto con disponibilità fissa a 100
+            dati_prodotti.append([
+                codice_articolo, descrizione, prezzo, prezzo_unitario, brand,
+                categoria, badge_text, volantino, "100", img_url, url_prodotto
+            ])
+            prodotti_estratti += 1
+
+        except Exception as e:
+            print(f"Errore nel prodotto: {str(e)[:50]}...")  # Log abbreviato
+
+    # Scrittura su CSV
+    if dati_prodotti:
+        with open(CSV_FILENAME, "a", newline="", encoding="utf-8") as file:
+            csv.writer(file).writerows(dati_prodotti)
+        print(f"Scritti {len(dati_prodotti)} prodotti")
+
+    pagina += 1
+    time.sleep(1)  # Pausa breve tra le pagine
+
+print(f"Scraping completato. Totale prodotti: {prodotti_estratti}")
+driver.quit()

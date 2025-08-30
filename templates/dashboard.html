@@ -1,0 +1,55 @@
+{% extends "base.html"%}
+{% block content %}
+    <h1>DashBoard di {{ current_user.username }}</h1>
+    <h2>Qui troverai le tue notizie e le rendicontazioni</h2>
+
+    {% if current_user.is_authenticated %}
+    <div class="container mt-5">
+        <div class="alert alert-info text-center" role="alert">
+            <p class="mb-0">
+                Limite massimo di prodotti per articolo: 
+                <strong>
+                    {% if MAX_QUANTITY_IN_CART == -1 %}
+                        Nessun limite
+                    {% else %}
+                        {{ MAX_QUANTITY_IN_CART }}
+                    {% endif %}
+                </strong>
+            </p>
+            <p class="mb-0">
+                Limite massimo di spesa per il checkout: 
+                <strong>
+                    {% if MAX_TOTAL_PRICE == -1 %}
+                        Nessun limite
+                    {% else %}
+                        {{ "%.2f"|format(MAX_TOTAL_PRICE) }} €
+                    {% endif %}
+                </strong>
+                </p>
+                            <p class="mb-0">
+                    Contributo per spesa: 
+                    <strong>
+                        {% if CONTRIBUTO_SPESA == -1 %}
+                            Non applicato
+                        {% else %}
+                            {{ "%.2f"|format(CONTRIBUTO_SPESA) }} €
+                        {% endif %}
+                    </strong>
+                </p>
+                <p class="mb-0">
+                    Quota associativa mensile: 
+                    <strong>
+                        {% if QUOTA_ASSOCIATIVA_MENSILE == -1 %}
+                            Non applicata
+                        {% else %}
+                            {{ "%.2f"|format(QUOTA_ASSOCIATIVA_MENSILE) }} €
+                        {% endif %}
+                    </strong>
+                </p>
+
+        </div>
+    </div>
+    {% endif %}
+
+    <a href="{{url_for('logout')}}">LoClicca qui per il Logout</a><br>
+{%endblock%}

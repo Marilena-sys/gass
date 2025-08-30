@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">
+        <i class="fas fa-user-edit me-2"></i> Modifica Profilo
+    </h2>
+    
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" novalidate enctype="multipart/form-data" id="profile-form">
+                {{ form.hidden_tag() }}
+                
+                <!-- Sezione Informazioni Personali -->
+                <h5 class="card-title mb-4">Informazioni Personali</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        {{ form.nome_completo.label(class="form-label") }}
+                        {{ form.nome_completo(class="form-control") }}
+                        {% for error in form.nome_completo.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        {{ form.telefono.label(class="form-label") }}
+                        {{ form.telefono(class="form-control") }}
+                        {% for error in form.telefono.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-12">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control") }}
+                        {% for error in form.email.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-12">
+                        {{ form.immagine_profilo.label(class="form-label") }}
+                        {{ form.immagine_profilo(class="form-control") }}
+                        {% if current_user.immagine_profilo and current_user.immagine_profilo != 'default_user.png' %}
+                        <img src="{{ url_for('static', filename='uploads/' + current_user.immagine_profilo) }}" 
+                             width="100" class="mt-2 rounded">
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Sezione Indirizzo -->
+                <h5 class="card-title mb-4">Indirizzo Principale</h5>
+                <div class="row g-3">
+                    <div class="col-12">
+                        {{ form.via.label(class="form-label") }}
+                        <div class="input-group">
+                            {{ form.via(class="form-control", id="via") }}
+                            <button class="btn btn-outline-secondary" type="button" id="find-address">
+                                <i class="fas fa-search-location"></i> Cerca
+                            </button>
+                        </div>
+                        {% for error in form.via.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.citta.label(class="form-label") }}
+                        {{ form.citta(class="form-control", id="citta") }}
+                        {% for error in form.citta.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.provincia.label(class="form-label") }}
+                        {{ form.provincia(class="form-control", id="provincia") }}
+                        {% for error in form.provincia.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.cap.label(class="form-label") }}
+                        {{ form.cap(class="form-control", id="cap") }}
+                        {% for error in form.cap.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Sezione Negozio -->
+                <h5 class="card-title mt-4 mb-3">Punto Ritiro Preferito</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.negozio_id.label(class="form-label") }}
+                        {{ form.negozio_id(class="form-select") }}
+                        {% for error in form.negozio_id.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Pulsanti -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i> Salva Modifiche
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary ms-2">
+                        Annulla
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Script per autocompletamento indirizzi -->
+<script src="https://cdn.jsdelivr.net/npm/@ideal-postcodes/address-finder@4"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const addressFinder = new AddressFinder.Widget(
+        document.getElementById("via"),
+        "ak_mdlsteewvUr36uwCNbY8UGsapHxSE", // Sostituire con API key valida
+        {
+            output_fields: {
+                line_1: "#via",
+                locality: "#citta",
+                postal_code: "#cap"
+            },
+            onAddressSelected: function(data) {
+                // Auto-imposta la provincia (esempio per Italia)
+                const cap = data.postal_code;
+                if (cap && cap.length >= 2) {
+                    document.getElementById("provincia").value = cap.substring(0,2);
+                }
+            }
+        }
+    );
+    
+    document.getElementById("find-address").addEventListener("click", function() {
+        addressFinder.lookup();
+    });
+});
+</script>
+{% endblock %}

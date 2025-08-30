@@ -1,0 +1,261 @@
+import time
+import csv
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.support.ui import WebDriverWait # Nuovo: Per attese dinamiche
+from selenium.webdriver.support import expected_conditions as EC # Nuovo: Per condizioni di attesa
+from selenium.common.exceptions import TimeoutException, NoSuchElementException # Nuovi: Per gestione errori specifici
+from webdriver_manager.chrome import ChromeDriverManager # CRUCIALE: Import aggiunto/verificato
+import re # Nuovo: Per espressioni regolari per pulire i dati
+import traceback # NUOVO: Importa il modulo traceback per debug dettagliato
+
+# Imposta il numero massimo di prodotti da estrarre (-1 per tutti)
+MAX_PRODOTTI = 200 # Mantenuto il tuo valore originale
+# Lista dei brand da escludere (aggiungi qui i brand da filtrare)
+BRAND_DA_ESCLUDERE = {"migro"}  # Scrivere sempre in minuscolo
+
+# Configurazione WebDriver
+chrome_options = Options()
+chrome_options.add_argument("--headless") # Esegue il browser in background
+chrome_options.add_argument("--disable-gpu")
+chrome_options.add_argument("--window-size=1920x1080")
+chrome_options.add_argument("--no-sandbox") # Aggiunto per compatibilità in alcuni ambienti
+chrome_options.add_argument("--disable-dev-shm-usage") # Aggiunto per ambienti limitati
+
+# Avvia WebDriver
+print("🚀 Avvio del WebDriver...")
+try:
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=chrome_options)
+    print("✅ WebDriver avviato con successo.")
+except Exception as e:
+    print(f"❌ Errore durante l'avvio del WebDriver: {e}")
+    print("Assicurati che Chrome sia installato e aggiornato, e che ci siano permessi sufficienti.")
+    exit()
+
+# File CSV di output
+csv_filename = "prodotti.csv"
+
+# Scrive l'intestazione del CSV (Nota: 'Href Immagine' è rinominato 'URL Prodotto Fornitore' per chiarezza nel CSV)
+with open(csv_filename, "w", newline="", encoding="utf-8") as file:
+    writer = csv.writer(file)
+    writer.writerow([
+        "Codice Articolo", "Descrizione", "Prezzo", "Prezzo Unitario", "Brand",
+        "Categoria", "Badge", "Volantino", "Disponibilità", "URL Immagine",
+        "URL Prodotto Fornitore" # Rinominato per allineamento con DB
+    ])
+print(f"✍️ File CSV '{csv_filename}' creato con intestazioni.")
+
+# URL base della pagina dei prodotti
+base_url = "https://www.emporioamato.it/catalogo.html?keyricerca=&keyarticolo2="
+
+# Controllo pagine vuote
+pagina = 1
+pagine_senza_prodotti = 0
+prodotti_estratti = 0
+
+while True:
+    if MAX_PRODOTTI != -1 and prodotti_estratti >= MAX_PRODOTTI:
+        print(f"✅ Raggiunto il numero massimo di prodotti ({MAX_PRODOTTI}). Estrazione terminata.")
+        break
+
+    target_url = f"{base_url}&page={pagina}"
+    print(f"🔍 Analizzando pagina {pagina}: {target_url}")
+    
+    try:
+        driver.get(target_url)
+        # Attendi che almeno un elemento "entry" sia presente, con un timeout generoso
+        WebDriverWait(driver, 15).until(
+            EC.presence_of_element_located((By.CLASS_NAME, "entry"))
+        )
+        time.sleep(1) # Piccolo ritardo per il rendering completo
+    except TimeoutException:
+        print(f"⚠️ Pagina {pagina} sembra vuota o non caricata entro il tempo limite (TimeoutException).")
+        pagine_senza_prodotti += 1
+        if MAX_PRODOTTI == -1 and pagine_senza_prodotti >= 3:
+            print("✅ Nessun altro prodotto trovato o timeout persistente. Estrazione completata.")
+            break
+        pagina += 1
+        continue
+    except Exception as e:
+        print(f"❌ Errore generico durante il caricamento della pagina {pagina} ({target_url}): {e}")
+        print("   Traceback completo:")
+        traceback.print_exc() # Stampa la traccia completa dello stack per debugging
+        pagine_senza_prodotti += 1
+        if MAX_PRODOTTI == -1 and pagine_senza_prodotti >= 3:
+            print("✅ Errore persistente nel caricamento. Estrazione completata.")
+            break
+        pagina += 1
+        continue
+
+    prodotti = driver.find_elements(By.CLASS_NAME, "entry")
+
+    if not prodotti:
+        pagine_senza_prodotti += 1
+        print(f"⚠️ Pagina {pagina} vuota o senza 'entry' ({pagine_senza_prodotti}/3 tentativi consecutivi).")
+        if MAX_PRODOTTI == -1 and pagine_senza_prodotti >= 3:
+            print("✅ Nessun altro prodotto trovato. Estrazione completata.")
+            break
+        pagina += 1
+        continue
+    else:
+        pagine_senza_prodotti = 0  # Resetta il contatore se troviamo prodotti
+
+    dati_prodotti = []
+
+    for idx, prodotto in enumerate(prodotti):
+        if MAX_PRODOTTI != -1 and prodotti_estratti >= MAX_PRODOTTI:
+            break
+
+        # Inizializza tutte le info del prodotto con valori N/A o di default
+        product_info = {
+            "Codice Articolo": "N/A",
+            "Descrizione": "N/A",
+            "Prezzo": "N/A",
+            "Prezzo Unitario": "N/A",
+            "Brand": "N/A",
+            "Categoria": "N/A",
+            "Badge": "N/A",
+            "Volantino": "No",
+            "Disponibilità": "Non disponibile", 
+            "URL Immagine": "N/A",
+            "URL Prodotto Fornitore": "N/A" 
+        }
+        current_product_url = "N/A" # Variabile per logging interno
+
+        try:
+            # Trova il link principale del prodotto (URL Prodotto Fornitore)
+            # Combinazione di selettori per maggiore robustezza
+            try:
+                main_product_link = prodotto.find_element(By.CSS_SELECTOR("a.woocommerce-LoopProduct-link, .product_info_wrap a, .img-box a"))
+                current_product_url = main_product_link.get_attribute("href")
+                product_info["URL Prodotto Fornitore"] = current_product_url
+            except NoSuchElementException:
+                # Questo errore è un'eccezione interna, non la causa dell'errore principale
+                print(f"⚠️ Prodotto {idx+1} (Pagina {pagina}): Link principale non trovato. (URL: {current_product_url})")
+
+
+            # Estrarre codice e descrizione dall'URL se disponibile, altrimenti cerca nel DOM
+            if current_product_url and "/articoli/" in current_product_url and len(current_product_url.split("/")) >= 6:
+                parts = current_product_url.split("/")
+                product_info["Codice Articolo"] = parts[-2]  
+                desc_from_url = parts[-1].replace(".html", "").replace("-", " ").strip()
+                product_info["Descrizione"] = re.sub(r'\s+', ' ', desc_from_url) # Rimuove spazi multipli
+            else:
+                # Fallback per la descrizione se non estraibile dall'URL
+                try:
+                    desc_elem = prodotto.find_element(By.CSS_SELECTOR(".woocommerce-loop-product__title, .entry-title"))
+                    product_info["Descrizione"] = desc_elem.text.strip()
+                except NoSuchElementException:
+                    pass # La descrizione rimane N/A se non trovata
+
+            # Prezzo
+            try:
+                # Cerca l'elemento che contiene il prezzo corrente (es. <bdi> o <span> con classe amount)
+                prezzo_elem = prodotto.find_element(By.CSS_SELECTOR(".woocommerce-Price-amount bdi, .woocommerce-Price-amount span.amount"))
+                # Pulisci il testo da simboli di valuta e spazi, poi sostituisci la virgola con il punto
+                prezzo_text = re.sub(r'[^\d,\.]', '', prezzo_elem.text).strip().replace(",", ".")
+                product_info["Prezzo"] = prezzo_text
+            except NoSuchElementException:
+                pass # Il prezzo rimane N/A se non trovato
+
+            # Prezzo unitario (logica migliorata con priorità ai selettori più specifici)
+            try:
+                prezzo_unitario_elem = prodotto.find_element(By.CSS_SELECTOR(".unit_price")) # Selettore più specifico
+                product_info["Prezzo Unitario"] = prezzo_unitario_elem.text.strip()
+            except NoSuchElementException:
+                try: # Fallback al tuo selettore originale
+                    prezzo_unitario_elem = prodotto.find_element(By.CSS_SELECTOR(".inner.bag-style span[style*='font-size']"))
+                    product_info["Prezzo Unitario"] = prezzo_unitario_elem.text.strip()
+                except NoSuchElementException:
+                    pass # Il prezzo unitario rimane N/A se non trovato
+
+            # Immagine prodotto
+            try:
+                img_elem = prodotto.find_element(By.CLASS_NAME, "woo-entry-image-main")
+                product_info["URL Immagine"] = img_elem.get_attribute("src")
+            except NoSuchElementException:
+                pass # L'URL dell'immagine rimane N/A se non trovata
+
+            # Brand
+            try:
+                brand_elem = prodotto.find_element(By.CLASS_NAME, "pw_brand_product_list")
+                product_info["Brand"] = brand_elem.text.strip()
+            except NoSuchElementException:
+                pass # Il brand rimane N/A se non trovato
+
+            # FILTRO: Escludi i prodotti con un brand non desiderato (case-insensitive)
+            if product_info["Brand"].lower() in BRAND_DA_ESCLUDERE:
+                print(f"🚫 Escluso prodotto '{product_info['Codice Articolo']}' perché ha il brand '{product_info['Brand']}'.")
+                continue # Salta questo prodotto e passa al prossimo
+
+            # Categoria (cerca classi con "product_cat-")
+            try:
+                classi_prodotto = prodotto.get_attribute("class")
+                categorie = [c.replace("product_cat-", "").replace("-", " ") for c in classi_prodotto.split() if "product_cat-" in c]
+                product_info["Categoria"] = categorie[0] if categorie else "N/A"
+            except Exception: # Generica per get_attribute o split in questo caso è accettabile
+                pass # La categoria rimane N/A se non trovata
+
+            # Badge promozionale e Volantino
+            try:
+                badge_elem = prodotto.find_element(By.CLASS_NAME, "prd-badge2")
+                badge_text = badge_elem.text.strip()
+                product_info["Badge"] = badge_text
+                product_info["Volantino"] = "Sì" if "VOLANTINO" in badge_text.upper() else "No"
+            except NoSuchElementException:
+                product_info["Badge"] = "N/A"
+                product_info["Volantino"] = "No" 
+
+            # Disponibilità (logica migliorata)
+            try:
+                # Cerca l'elemento che indica "out of stock"
+                out_of_stock_elem = prodotto.find_element(By.CSS_SELECTOR(".stock.out-of-stock"))
+                product_info["Disponibilità"] = "Non disponibile" 
+            except NoSuchElementException:
+                # Se non è "out of stock", è presumibilmente disponibile.
+                product_info["Disponibilità"] = "Disponibile"
+                # Tentativo di leggere il testo dell'elemento ".stock" se presente e visibile
+                try:
+                    stock_text_elem = prodotto.find_element(By.CLASS_NAME, "stock")
+                    if stock_text_elem.text.strip() and stock_text_elem.is_displayed(): 
+                        product_info["Disponibilità"] = stock_text_elem.text.strip() 
+                except NoSuchElementException:
+                    pass # Non è un errore se non c'è un elemento .stock visibile
+
+            # Aggiungi il prodotto alla lista solo se ha un codice articolo valido
+            if product_info["Codice Articolo"] != "N/A":
+                dati_prodotti.append([
+                    product_info["Codice Articolo"], product_info["Descrizione"], product_info["Prezzo"], 
+                    product_info["Prezzo Unitario"], product_info["Brand"], product_info["Categoria"], 
+                    product_info["Badge"], product_info["Volantino"], product_info["Disponibilità"], 
+                    product_info["URL Immagine"], product_info["URL Prodotto Fornitore"]
+                ])
+                prodotti_estratti += 1
+            else:
+                print(f"⚠️ Prodotto {idx+1} (Pagina {pagina}): Saltato a causa di 'Codice Articolo' mancante o non estraibile. URL tentato: {current_product_url}")
+
+        except Exception as e:
+            # Questa è la parte più importante: stampa il traceback completo
+            print(f"⚠️ Errore generico durante l'estrazione del prodotto {idx+1} (pagina {pagina}): {e}. URL tentato: {current_product_url}")
+            print("   Traceback completo:")
+            traceback.print_exc() 
+
+    # Scrive i dati nel file CSV solo se ci sono prodotti estratti in questa pagina
+    if dati_prodotti:
+        with open(csv_filename, "a", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerows(dati_prodotti)
+        print(f"✅ {len(dati_prodotti)} prodotti salvati dalla pagina {pagina}.")
+    else:
+        print(f"ℹ️ Nessun nuovo prodotto da salvare dalla pagina {pagina}.")
+    
+    pagina += 1
+
+print(f"📁 Estrazione completata! {prodotti_estratti} prodotti totali salvati in '{csv_filename}'.")
+
+# Chiude il browser
+driver.quit()
+print("👋 Browser chiuso.")

@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Il Nostro Shop</h2>
+
+    {# Flash messages container - aggiunto qui per essere sempre visibile #}
+    <div class="flash-messages-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    {% if not SHOP_ENABLED %}
+    <div class="alert alert-warning text-center" role="alert">
+        <h4 class="alert-heading">Shop Momentaneamente Disabilitato!</h4>
+        <p>Al momento non è possibile effettuare acquisti o aggiungere prodotti al carrello. Riprova più tardi.</p>
+    </div>
+    {% endif %}
+
+    <div class="alert alert-info text-center" role="alert">
+        <p class="mb-0">
+            Limite massimo di prodotti per articolo: 
+            <strong>
+                {% if MAX_QUANTITY_IN_CART == -1 %}
+                    Nessun limite
+                {% else %}
+                    {{ MAX_QUANTITY_IN_CART }}
+                {% endif %}
+            </strong>
+        </p>
+        <p class="mb-0">
+            Limite massimo di spesa per il checkout: 
+            <strong>
+                {% if MAX_TOTAL_PRICE == -1 %}
+                    Nessun limite
+                {% else %}
+                    {{ "%.2f"|format(MAX_TOTAL_PRICE) }} €
+                {% endif %}
+            </strong>
+        </p>
+                <p class="mb-0">
+            Contributo per spesa: 
+            <strong>
+                {% if CONTRIBUTO_SPESA == -1 %}
+                    Non applicato
+                {% else %}
+                    {{ "%.2f"|format(CONTRIBUTO_SPESA) }} €
+                {% endif %}
+            </strong>
+        </p>
+        <p class="mb-0">
+            Quota associativa mensile: 
+            <strong>
+                {% if QUOTA_ASSOCIATIVA_MENSILE == -1 %}
+                    Non applicata
+                {% else %}
+                    {{ "%.2f"|format(QUOTA_ASSOCIATIVA_MENSILE) }} €
+                {% endif %}
+            </strong>
+        </p>
+
+    </div>
+    <div class="row mb-4 justify-content-center">
+        <div class="col-md-8">
+            <form method="GET" action="{{ url_for('shop') }}">
+                <div class="input-group input-group-lg">
+                    <input type="text" class="form-control" placeholder="Cerca prodotti per descrizione, codice o brand..." name="query" value="{{ search_query }}">
+                    <select class="form-control" id="categoria_selezionata" name="categoria_selezionata">
+                        <option value="tutte" {% if not categoria_selezionata or categoria_selezionata == 'tutte' %}selected{% endif %}>Tutte le Categorie</option>
+                        {% for cat in categorie %}
+                        <option value="{{ cat }}" {% if categoria_selezionata == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% if prodotti %}
+                    {% for prodotto in prodotti %}
+                    <div class="col d-flex align-items-stretch" id="prodotto-{{ prodotto.codice_articolo }}"> 
+                        <div class="card h-100 border-1 rounded-3 shadow-sm product-card" 
+                             data-product-id="{{ prodotto.id }}" 
+                             data-fornitore-id="{{ prodotto.fornitore.id }}"> {# AGGIUNTI data- attributi QUI #}
+                            {% if 'FRESCO' in prodotto.categoria.upper() %}
+                                <span class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-success" style="z-index: 1;">
+                                    {{ prodotto.badge.upper() }}
+                                </span>
+                            {% elif prodotto.volantino and prodotto.volantino == "Sì" %}
+                                <span class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-danger" style="z-index: 1;">
+                                    PROMO
+                                </span>
+                            {% endif %}
+
+                            <img src="{{ prodotto.url_immagine if prodotto.url_immagine else url_for('static', filename='placeholder.png') }}" 
+                                 class="card-img-top p-3 img-fluid mx-auto d-block img-ingrandibile" 
+                                 alt="{{ prodotto.descrizione }}" 
+                                 style="max-height: 200px; width: auto; object-fit: contain; cursor: pointer;">
+                            
+                            <div class="card-body d-flex flex-column text-center">
+                                <h6 class="card-title text-uppercase fw-bold mb-2">{{ prodotto.descrizione }}</h6>
+                                <p class="card-text text-muted mb-1">
+                                    <small>Brand: {{ prodotto.brand }}</small>
+                                </p>
+                                
+                                <h5 class="my-2 fw-bold text-success">
+                                    €{{ "%.2f"|format(prodotto.prezzo) }}
+                                </h5>
+
+                                <div class="mb-2">
+                                    <small class="text-primary">Data di ritiro stimata: <strong>{{ prodotto.data_ritiro if prodotto.data_ritiro else 'Info non disponibile' }}</strong></small>
+                                </div>
+
+                                <div class="mt-auto">
+                                    <form action="{{ url_for('aggiungi_al_carrello', idx=prodotto.codice_articolo) }}" method="POST">
+                                        <div class="input-group">
+                                            <input type="number" name="quantita" class="form-control text-center" value="1" min="1" aria-label="Quantità" {% if not SHOP_ENABLED %}disabled{% endif %}>
+                                            
+                                            
+                                            <div class="product-actions">
+                                                
+                                                {% set is_disabled = not SHOP_ENABLED or (prodotto.fornitore.id == 1 and prodotto.disponibilita is not none and prodotto.disponibilita <= 20) %}
+                                                {% set show_add_button = not is_disabled and ('FRESCO' in prodotto.categoria.upper() or (prodotto.disponibilita is not none and prodotto.disponibilita > 0)) %} 
+                                                {# Il bottone è nascosto/disabilitato se SHOP_ENABLED è false, O se è fornitore 1 E disp <= 20. Altrimenti è sempre mostrato/attivo. #}
+
+                                                {% if show_add_button %}
+                                                    <button class="btn btn-primary add-to-cart" 
+                                                            data-id="{{ prodotto.codice_articolo }}"
+                                                            data-disponibilita="{{ prodotto.disponibilita }}"
+                                                            {% if is_disabled %}disabled{% endif %}>
+                                                        Aggiungi al carrello
+                                                    </button>
+                                                {% else %}
+                                                    <span class="availability-text text-muted" {% if not is_disabled %}style="display: none;"{% endif %}>Esaurito</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="availability-info">
+                                                Giacenza: <span class="product-availability">{{ prodotto.disponibilita }}</span> unità
+                                            </div>                                                                                                   
+                                            
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <p class="text-center">Nessun prodotto trovato per la categoria o la ricerca specificata.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Anteprima Prodotto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid" alt="Immagine ingrandita">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Logica esistente per il modale dell'immagine
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+
+        document.querySelectorAll('.img-ingrandibile').forEach(item => {
+            item.addEventListener('click', event => {
+                const imageUrl = event.target.src;
+                modalImage.src = imageUrl;
+                const modalInstance = new bootstrap.Modal(modal);
+                modalInstance.show();
+            });
+        });
+
+        // Logica per lo scroll all'ultimo prodotto aggiunto
+        const lastAddedProductId = localStorage.getItem('lastAddedProductId');
+        if (lastAddedProductId) {
+            const targetElement = document.getElementById(`prodotto-${lastAddedProductId}`);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            localStorage.removeItem('lastAddedProductId'); // Rimuovi dopo l'uso
+        }
+
+        // Aggiungi event listener per i form di aggiunta al carrello
+        document.querySelectorAll('form[action*="aggiungi_al_carrello"]').forEach(form => {
+            form.addEventListener('submit', function(event) {
+                // Assicurati che il pulsante abbia un attributo data-id con il codice_articolo
+                const productId = this.querySelector('.add-to-cart').dataset.id;
+                if (productId) {
+                    localStorage.setItem('lastAddedProductId', productId);
+                }
+            });
+        });
+
+        // --- NUOVA LOGICA JAVASCRIPT PER L'AGGIORNAMENTO DELLA DISPONIBILITÀ ---
+        // Seleziona solo le card dei prodotti del fornitore #1
+        const productCards = document.querySelectorAll('.product-card[data-fornitore-id="1"]');
+        let hoverTimer; // Variabile per gestire il timer dell'hover
+        let isUpdating = {}; // Oggetto per tenere traccia dello stato di aggiornamento per ogni prodotto
+
+        // Funzione per mostrare i messaggi flash in modo dinamico
+        function showFlashMessage(message, category) {
+            let flashContainer = document.querySelector('.flash-messages-container');
+            if (!flashContainer) {
+                // Crea un container se non esiste
+                flashContainer = document.createElement('div');
+                flashContainer.classList.add('container', 'mt-3', 'flash-messages-container');
+                document.body.prepend(flashContainer); // Aggiungi all'inizio del body
+            }
+            const alertDiv = document.createElement('div');
+            alertDiv.classList.add('alert', `alert-${category}`, 'alert-dismissible', 'fade', 'show');
+            alertDiv.setAttribute('role', 'alert');
+            alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`;
+            flashContainer.prepend(alertDiv); // Prepend per avere i nuovi messaggi in cima
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alertDiv);
+                bsAlert.close();
+            }, 5000); // Rimuove il messaggio dopo 5 secondi
+        }
+
+        // Funzione asincrona per aggiornare la disponibilità
+        const updateAvailability = async (cardElement, productId) => {
+            if (isUpdating[productId]) {
+                // Evita di inviare richieste multiple se è già in corso un aggiornamento
+                console.log(`Aggiornamento per prodotto ${productId} già in corso.`);
+                return;
+            }
+
+            isUpdating[productId] = true;
+            const availabilitySpan = cardElement.querySelector('.product-availability');
+            const originalText = availabilitySpan.textContent; // Salva il testo originale
+
+            if (availabilitySpan) {
+                availabilitySpan.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Aggiornamento...';
+                availabilitySpan.classList.remove('text-success', 'text-danger'); // Rimuovi classi precedenti
+                availabilitySpan.classList.add('text-warning');
+            }
+
+            try {
+                const response = await fetch(`/api/update_product_availability/${productId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        // Se utilizzi Flask-WTF o un'altra protezione CSRF, includi il token qui.
+                        // 'X-CSRFToken': 'YOUR_CSRF_TOKEN_HERE' 
+                    }
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    availabilitySpan.textContent = `${data.new_disponibilita} unità`;
+                    availabilitySpan.classList.remove('text-warning');
+                    availabilitySpan.classList.add('text-success');
+                    // Aggiorna l'attributo data-disponibilita per futuri riferimenti se necessario
+                    cardElement.dataset.disponibilita = data.new_disponibilita; 
+                    
+                    // Aggiorna lo stato del pulsante "Aggiungi al carrello"
+                    const addButton = cardElement.querySelector('.add-to-cart');
+                    const availabilityText = cardElement.querySelector('.availability-text');
+                    
+                    // Logica di disabilitazione per fornitore ID 1
+                    if (cardElement.dataset.fornitoreId == "1") { // Solo per fornitore 1
+                        if (data.new_disponibilita > 20) { 
+                            addButton.style.display = 'block'; 
+                            addButton.removeAttribute('disabled'); 
+                            if (availabilityText) availabilityText.style.display = 'none'; 
+                        } else {
+                            addButton.style.display = 'none'; 
+                            addButton.setAttribute('disabled', 'true'); 
+                            if (availabilityText) availabilityText.style.display = 'block'; 
+                        }
+                    } else { // Per altri fornitori, il bottone è sempre attivo (a meno di SHOP_ENABLED)
+                         addButton.style.display = 'block'; 
+                         addButton.removeAttribute('disabled');
+                         if (availabilityText) availabilityText.style.display = 'none';
+                    }
+
+                    showFlashMessage('Disponibilità aggiornata con successo!', 'success');
+                } else {
+                    availabilitySpan.textContent = originalText; 
+                    availabilitySpan.classList.remove('text-warning');
+                    availabilitySpan.classList.add('text-danger');
+                    showFlashMessage(`Errore aggiornamento: ${data.message}`, 'danger');
+                }
+            } catch (error) {
+                console.error('Errore durante l\'aggiornamento della disponibilità:', error);
+                if (availabilitySpan) {
+                    availabilitySpan.textContent = 'Errore rete';
+                    availabilitySpan.classList.remove('text-warning');
+                    availabilitySpan.classList.add('text-danger');
+                }
+                showFlashMessage('Errore di rete durante l\'aggiornamento della disponibilità.', 'danger');
+            } finally {
+                isUpdating[productId] = false; 
+            }
+        };
+
+        productCards.forEach(card => {
+            const productId = card.dataset.productId;
+            
+            // Evento Click
+            card.addEventListener('click', (event) => {
+                // Impedisci che il click sul link "Aggiungi al Carrello" scateni anche l'aggiornamento
+                if (event.target.closest('a.btn')) {
+                    return; 
+                }
+                updateAvailability(card, productId);
+            });
+
+            // Eventi Hover (mouseover e mouseout)
+            card.addEventListener('mouseover', () => {
+                // Avvia il timer solo se non è già attivo e non è già in aggiornamento
+                if (!hoverTimer && !isUpdating[productId]) {
+                    hoverTimer = setTimeout(() => {
+                        updateAvailability(card, productId);
+                        hoverTimer = null; // Resetta il timer dopo l'esecuzione
+                    }, 3000); // 3 secondi
+                }
+            });
+
+            card.addEventListener('mouseout', () => {
+                // Cancella il timer se l'utente esce prima dei 3 secondi
+                if (hoverTimer) {
+                    clearTimeout(hoverTimer);
+                    hoverTimer = null;
+                }
+            });
+        });
+
+        // Logica iniziale per lo stato dei bottoni al caricamento della pagina
+        document.querySelectorAll('.product-card').forEach(card => {
+            const fornitoreId = card.dataset.fornitoreId;
+            const disponibilita = parseInt(card.querySelector('.product-availability').textContent);
+            const addButton = card.querySelector('.add-to-cart');
+            const availabilityText = card.querySelector('.availability-text');
+
+            if (fornitoreId == "1") { // Solo per fornitore 1
+                if (disponibilita > 20) {
+                    if (addButton) { 
+                        addButton.style.display = 'block';
+                        addButton.removeAttribute('disabled');
+                    }
+                    if (availabilityText) availabilityText.style.display = 'none';
+                } else {
+                    if (addButton) {
+                        addButton.style.display = 'none';
+                        addButton.setAttribute('disabled', 'true');
+                    }
+                    if (availabilityText) availabilityText.style.display = 'block';
+                }
+            } else { // Per altri fornitori, il bottone è sempre attivo (a meno di SHOP_ENABLED)
+                if (addButton) {
+                    addButton.style.display = 'block';
+                    addButton.removeAttribute('disabled');
+                }
+                if (availabilityText) availabilityText.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+{% endblock %}

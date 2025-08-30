@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Gestione Fornitori</h2>
+    <div class="row">
+
+        <div class="col-md-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-secondary text-white">
+                    Elenco Fornitori Esistenti
+                </div>
+                <div class="card-body">
+                    {% if fornitori %}
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Ragione Sociale</th>
+                                <th>Partita IVA</th>
+                                <th>Telefono</th>
+                                <th>Giorni Consegna</th>
+                                <th>Preavviso Ordine</th>{# NUOVA COLONNA #}
+                                <th>Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fornitore in fornitori %}
+                            <tr>
+                                <td>{{ fornitore.ragionesociale }}</td>
+                                <td>{{ fornitore.piva }}</td>
+                                <td>{{ fornitore.telefono or 'N/A' }}</td>
+                                <td>
+                                    {% if fornitore.giorni_consegna %}
+                                        {% set giorni = fornitore.giorni_consegna.split(',') %}
+                                        {% set nomi_giorni = {
+                                            '0': 'Lun', '1': 'Mar', '2': 'Mer',
+                                            '3': 'Gio', '4': 'Ven', '5': 'Sab', '6': 'Dom'
+                                        } %}
+                                        {% for giorno in giorni %}
+                                            {{ nomi_giorni.get(giorno, '') }}{% if not loop.last %}, {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        Nessuno
+                                    {% endif %}
+                                </td>
+                                <td>{{ fornitore.ordine_entro_giorni }} giorni</td>{# VISUALIZZA NUOVO CAMPO #}
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary me-2" 
+                                            onclick="editFornitore(
+                                                {{ fornitore.id }}, 
+                                                '{{ fornitore.ragionesociale }}', 
+                                                '{{ fornitore.indirizzo }}', 
+                                                '{{ fornitore.cap }}', 
+                                                '{{ fornitore.piva }}', 
+                                                '{{ fornitore.telefono or '' }}', 
+                                                '{{ fornitore.giorni_consegna or '' }}',
+                                                {{ fornitore.ordine_entro_giorni or 1 }} {# PASSA NUOVO CAMPO #}
+                                            )">
+                                        Modifica
+                                    </button>
+                                    <form action="{{ url_for('admin_fornitore_delete', id=fornitore.id) }}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                onclick="return confirm('Sei sicuro di voler eliminare questo fornitore? L\'azione è irreversibile.')">
+                                            Elimina
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-center">Nessun fornitore registrato.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h3 id="form-title" class="mb-0">Aggiungi un nuovo fornitore</h3>
+                </div>
+                <div class="card-body">
+                    <form id="fornitore-form" method="POST" action="{{ url_for('admin_fornitori') }}">
+                        {{ form.hidden_tag() }}
+                        {{ form.id }}
+                        <div class="mb-3">
+                            {{ form.ragionesociale.label(class="form-label") }}
+                            {{ form.ragionesociale(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.indirizzo.label(class="form-label") }}
+                            {{ form.indirizzo(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.cap.label(class="form-label") }}
+                            {{ form.cap(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.piva.label(class="form-label") }}
+                            {{ form.piva(class="form-control") }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.telefono.label(class="form-label") }}
+                            {{ form.telefono(class="form-control") }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.giorni_consegna.label(class="form-label") }}
+                            <div class="d-flex flex-wrap">
+                                {% for subfield in form.giorni_consegna %}
+                                    <div class="form-check form-check-inline">
+                                        {{ subfield(class="form-check-input") }}
+                                        {{ subfield.label(class="form-check-label") }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.giorni_consegna.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.giorni_consegna.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {# NUOVO CAMPO: Preavviso Ordine #}
+                        <div class="mb-3">
+                            {{ form.ordine_entro_giorni.label(class="form-label") }}
+                            {{ form.ordine_entro_giorni(class="form-control", type="number", min="0") }}
+                            {% if form.ordine_entro_giorni.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.ordine_entro_giorni.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <button type="button" class="btn btn-secondary mt-2" onclick="resetForm()">Aggiungi Nuovo</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function editFornitore(id, ragioneSociale, indirizzo, cap, piva, telefono, giorniConsegna, ordineEntroGiorni) {
+        console.log("Edit Fornitore chiamato per ID:", id);
+        console.log("Giorni Consegna ricevuti:", giorniConsegna);
+        console.log("Ordine Entro Giorni ricevuto:", ordineEntroGiorni); // LOG NUOVO CAMPO
+
+        document.getElementById('id').value = id;
+        document.getElementById('ragionesociale').value = ragioneSociale;
+        document.getElementById('indirizzo').value = indirizzo;
+        document.getElementById('cap').value = cap;
+        document.getElementById('piva').value = piva;
+        document.getElementById('telefono').value = telefono;
+        document.getElementById('form-title').innerText = 'Modifica Fornitore';
+        document.getElementById('submit').value = 'Aggiorna Fornitore';
+
+        // Ripristina tutte le checkbox a false prima di spuntare quelle corrette
+        document.querySelectorAll('input[name="giorni_consegna"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        console.log("Tutte le checkbox reset.");
+
+        // Se esistono giorni di consegna, spunta le checkbox corrispondenti
+        if (giorniConsegna) {
+            const giorniArray = giorniConsegna.split(',');
+            console.log("Giorni da spuntare (array):", giorniArray);
+
+            giorniArray.forEach(giorno => {
+                const selector = `input[name="giorni_consegna"][value="${giorno}"]`;
+                const checkbox = document.querySelector(selector);
+                console.log(`Controllo selettore: ${selector}`, checkbox); 
+                if (checkbox) {
+                    checkbox.checked = true;
+                    console.log(`Checkbox per il valore ${giorno} spuntata.`);
+                } else {
+                    console.log(`Checkbox per il valore ${giorno} NON trovata.`);
+                }
+            });
+        }
+
+        // Popola il campo ordine_entro_giorni
+        document.getElementById('ordine_entro_giorni').value = ordineEntroGiorni; // POPOLA NUOVO CAMPO
+        console.log(`Campo ordine_entro_giorni popolato con: ${ordineEntroGiorni}.`);
+
+        console.log("Fine della funzione editFornitore.");
+    }
+
+    function resetForm() {
+        document.getElementById('fornitore-form').reset();
+        document.getElementById('form-title').innerText = 'Aggiungi un nuovo fornitore';
+        document.getElementById('submit').value = 'Salva Fornitore';
+        // Deseleziona tutte le checkbox
+        document.querySelectorAll('input[name="giorni_consegna"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        // Resetta il campo ordine_entro_giorni
+        document.getElementById('ordine_entro_giorni').value = 1; // RESETTA NUOVO CAMPO A DEFAULT
+        console.log("Form reset.");
+    }
+</script>
+{% endblock %}

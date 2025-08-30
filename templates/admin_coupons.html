@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">{{ title }}</h2>
+
+    <div class="row">
+        {# Pannello Sinistro: Lista dei Coupon #}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    Elenco Coupon Esistenti
+                </div>
+                <div class="card-body">
+                    {% if all_coupons %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Codice</th>
+                                    <th>Utente</th>
+                                    <th>Importo</th>
+                                    <th>Scadenza</th>
+                                    <th>Usato</th>
+                                    <th>Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for coupon in all_coupons %}
+                                <tr {% if coupon_selezionato and coupon.id == coupon_selezionato.id %}class="table-primary"{% endif %}>
+                                    <td>{{ coupon.id }}</td>
+                                    <td>{{ coupon.hash_coupon }}</td>
+                                    <td>{{ coupon.utente.username if coupon.utente else 'N/A' }}</td>
+                                    <td>{{ "%.2f"|format(coupon.importo) }} €</td>
+                                    <td>{{ coupon.data_scadenza.strftime('%d/%m/%Y') if coupon.data_scadenza else 'N/A' }}</td>
+                                    <td>
+                                        {% if coupon.usato %}
+                                            <span class="badge bg-danger">Sì</span>
+                                        {% else %}
+                                            <span class="badge bg-success">No</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('admin_coupons', coupon_id=coupon.id) }}" class="btn btn-sm btn-outline-primary me-2">Modifica</a>
+                                        <form action="{{ url_for('admin_delete_coupon', coupon_id=coupon.id) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Sei sicuro di voler eliminare il coupon {{ coupon.hash_coupon }}? Questa azione è irreversibile.')">Elimina</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info text-center" role="alert">
+                        Nessun coupon trovato.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# Pannello Destro: Form per Aggiunta/Modifica Coupon #}
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h3 id="form-title" class="mb-0">
+                        {% if coupon_selezionato %}
+                            Modifica Coupon #{{ coupon_selezionato.id }}
+                        {% else %}
+                            Aggiungi un nuovo Coupon
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form id="coupon-form" method="POST" action="{% if coupon_selezionato %}{{ url_for('admin_edit_coupon', coupon_id=coupon_selezionato.id) }}{% else %}{{ url_for('admin_create_coupon') }}{% endif %}">
+                        {{ form.hidden_tag() }}
+                        {{ form.id }}
+
+                        <div class="mb-3">
+                            {{ form.hash_coupon.label(class="form-label") }}
+                            {{ form.hash_coupon(class="form-control") }}
+                            {% if form.hash_coupon.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.hash_coupon.errors %}<span>{{ error }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.utente_id.label(class="form-label") }}
+                            {{ form.utente_id(class="form-select") }}
+                            {% if form.utente_id.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.utente_id.errors %}<span>{{ error }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.importo.label(class="form-label") }}
+                            {{ form.importo(class="form-control", type="number", step="0.01") }}
+                            {% if form.importo.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.importo.errors %}<span>{{ error }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.data_emissione.label(class="form-label") }}
+                            {{ form.data_emissione(class="form-control") }}
+                            {# Data di emissione è readonly, gestita dal backend al momento della creazione #}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.data_scadenza.label(class="form-label") }}
+                            {{ form.data_scadenza(class="form-control", type="date") }} {# HTML5 date input #}
+                            {% if form.data_scadenza.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.data_scadenza.errors %}<span>{{ error }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.riferimento.label(class="form-label") }}
+                            {{ form.riferimento(class="form-control") }}
+                            {% if form.riferimento.errors %}
+                                <div class="alert alert-danger mt-2">
+                                    {% for error in form.riferimento.errors %}<span>{{ error }}</span>{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.usato(class="form-check-input") }}
+                            {{ form.usato.label(class="form-check-label") }}
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            {{ form.submit(class="btn btn-primary") }}
+                            <a href="{{ url_for('admin_coupons') }}" class="btn btn-secondary mt-2">Aggiungi Nuovo / Annulla Modifica</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

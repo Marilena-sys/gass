@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="text-center">Il Tuo Carrello</h1>
+    <div class="text-center my-2">
+        <form action="{{ url_for('svuota_carrello') }}" method="POST" style="display:inline;">
+            <button type="submit" class="btn btn-danger btn-sm">Svuota Carrello</button>
+        </form>
+    </div>
+    <table class="table table-bordered table-hover">
+        <thead>
+            <tr class="table-primary">
+                <th>Immagine</th>
+                <th>Prodotto</th>
+                <th>Descrizione</th>
+                <th>Prezzo Unitario</th>
+                <th class="text-center">Quantità</th>
+                <th class="text-center">Totale</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set totale_spesa = namespace(value=0) %}
+            {% for carrello, descrizione, url_immagine, volantino in prodotti %}
+            <tr>
+                <td class="align-middle">
+                    {% if volantino and volantino == "Sì" %}
+                        <span class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-danger" style="z-index: 1;">
+                            PROMO
+                        </span>
+                    {% endif %}
+                    <img src="{{ url_immagine if url_immagine else url_for('static', filename='placeholder.png') }}" alt="{{ descrizione }}" width="80" class="img-thumbnail">
+                </td>
+                <td class="align-middle">{{ carrello.codice_articolo }}</td>
+                <td class="align-middle" style="text-transform: uppercase;">{{ descrizione }}</td>
+                <td class="align-middle">{{ "%.2f"|format(carrello.prezzo) }} €</td>
+                <td class="align-middle text-center">
+                    <div class="input-group">
+                        <form action="{{ url_for('modifica_quantita', idx=carrello.id) }}" method="POST" class="d-flex w-100">
+                            <input type="number" name="quantita" value="{{ carrello.quantita }}" min="1" class="form-control" style="width: 80px;">
+                            <button type="submit" class="btn btn-primary btn-sm ms-2">Aggiorna</button>
+                        </form>
+                    </div>
+                </td>
+                <td class="align-middle text-center">
+                    <div class="d-flex justify-content-center align-items-center">
+                        <span class="fw-bold me-2">{{ "%.2f"|format(carrello.quantita * carrello.prezzo) }} €</span>
+                        <form action="{{ url_for('rimuovi_dal_carrello', idx=carrello.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% set totale_spesa.value = totale_spesa.value + (carrello.quantita * carrello.prezzo) %}
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="text-end mt-4">
+        <h3>Totale: {{ "%.2f"|format(totale_spesa.value) }} €</h3>
+        <a href="{{ url_for('checkout') }}" class="btn btn-success btn-lg mt-3">Procedi al Checkout</a>
+    </div>
+</div>
+{% endblock %}

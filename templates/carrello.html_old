@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <h1 class="text-center">Il Tuo Carrello</h1>
+    <div class="text-center my-2">
+        <a href="{{ url_for('rimuovi_dal_carrello', idx=0) }}" class="btn btn-danger btn-sm text-center">Svuota Carrello</a>
+    </div>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Immagine</th> <!-- Nuova colonna per l'immagine -->
+                <th>Prodotto</th>
+                <th>Descrizione</th> <!-- Nuova colonna per la descrizione -->
+                <th>Quantità</th>
+                <th>Prezzo</th>
+                <th>Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set totale_spesa = namespace(value=0) %}
+            {% for carrello, descrizione, url_immagine, volantino in prodotti %}
+            <tr>
+                <!-- Colonna per l'immagine -->
+                <td class="Img_crt" style="position: relative;">
+                    {%if volantino=="Sì"%}
+                        <div class="prd-badge2">Promo</div>
+                    {%endif%}
+                    <img src="{{ url_immagine }}" alt="{{ carrello.nome_prodotto }}" width="100" class="img-thumbnail">
+                </td>
+                <!-- Colonna per il nome del prodotto -->
+                <td>{{ carrello.codice_articolo }}</td>
+                <!-- Colonna per la descrizione -->
+                <td style="text-transform: uppercase;">{{ descrizione }}</td>
+                <!-- Colonna per la quantità -->
+                <td>
+                    <form action="{{ url_for('modifica_quantita', idx=carrello.id) }}" method="POST" class="d-inline">
+                        <input type="number" name="quantita" value="{{ carrello.quantita }}" min="1" class="form-control" style="width: 80px;">
+                        <button type="submit" class="btn btn-sm btn-primary mt-1">Aggiorna</button>
+                    </form>
+                </td>
+                <!-- Colonna per il prezzo -->
+                <td>{{ carrello.prezzo }} € </td>
+                <!-- Colonna per le azioni -->
+                <td>
+                    <a href="{{ url_for('rimuovi_dal_carrello', idx=carrello.id) }}" class="btn btn-danger btn-sm">Rimuovi</a>
+                </td>
+            </tr>
+            {% set totale_spesa.value = totale_spesa.value + (carrello.quantita * carrello.prezzo) %}
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="text-end">
+        <h4>Totale della Spesa: {{ totale_spesa.value | round(2) }} €</h4>
+        <a href="{{ url_for('checkout', totale_spesa=(totale_spesa.value | round(2) * 100)) }}" class="btn btn-success">Procedi al Checkout</a>
+    </div>
+</div>
+
+{% endblock %}

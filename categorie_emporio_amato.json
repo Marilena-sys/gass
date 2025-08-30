@@ -1,0 +1,494 @@
+[
+  {
+    "name": "Alimentari",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "caffè, infusi e zucchero",
+        "image": "https://www.emporioamato.it/public/categorie/caffe tisane e zucchero-01.svg",
+        "url": "https://www.emporioamato.it/settore/12/caffè-infusi-e-zucchero",
+        "subcategories": [
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          },
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          }
+        ]
+      },
+      {
+        "name": "caffè, infusi e zucchero",
+        "image": "https://www.emporioamato.it/public/categorie/caffe tisane e zucchero-01.svg",
+        "url": "https://www.emporioamato.it/settore/12/caffè-infusi-e-zucchero",
+        "subcategories": [
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          },
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bevande",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "acqua, bibite, succhi e aperitivi",
+        "image": "https://www.emporioamato.it/public/categorie/acqua bibite succhi e aperitivi-01.svg",
+        "url": "https://www.emporioamato.it/settore/15/acqua-bibite-succhi-e-aperitivi",
+        "subcategories": [
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          },
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          }
+        ]
+      },
+      {
+        "name": "acqua, bibite, succhi e aperitivi",
+        "image": "https://www.emporioamato.it/public/categorie/acqua bibite succhi e aperitivi-01.svg",
+        "url": "https://www.emporioamato.it/settore/15/acqua-bibite-succhi-e-aperitivi",
+        "subcategories": [
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          },
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Per il bambino",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "alimenti prima infanzia",
+        "image": "https://www.emporioamato.it/public/categorie/alimenti prima infanzia-01.svg",
+        "url": "https://www.emporioamato.it/settore/13/alimenti-prima-infanzia",
+        "subcategories": [
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          },
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          }
+        ]
+      },
+      {
+        "name": "alimenti prima infanzia",
+        "image": "https://www.emporioamato.it/public/categorie/alimenti prima infanzia-01.svg",
+        "url": "https://www.emporioamato.it/settore/13/alimenti-prima-infanzia",
+        "subcategories": [
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          },
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Per la casa",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "accessori e pulizia casa",
+        "image": "https://www.emporioamato.it/public/categorie/accessori e pulizia casa-01.svg",
+        "url": "https://www.emporioamato.it/settore/19/accessori-e-pulizia-casa",
+        "subcategories": [
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          },
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          }
+        ]
+      },
+      {
+        "name": "accessori e pulizia casa",
+        "image": "https://www.emporioamato.it/public/categorie/accessori e pulizia casa-01.svg",
+        "url": "https://www.emporioamato.it/settore/19/accessori-e-pulizia-casa",
+        "subcategories": [
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          },
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Per la persona",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "assorbenti e incontinenza",
+        "image": "https://www.emporioamato.it/public/categorie/assorbenti e pannolini per incontinenti.svg",
+        "url": "https://www.emporioamato.it/settore/29/assorbenti-e-incontinenza",
+        "subcategories": [
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          },
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          }
+        ]
+      },
+      {
+        "name": "assorbenti e incontinenza",
+        "image": "https://www.emporioamato.it/public/categorie/assorbenti e pannolini per incontinenti.svg",
+        "url": "https://www.emporioamato.it/settore/29/assorbenti-e-incontinenza",
+        "subcategories": [
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          },
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Amici animali",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "accessori per animali",
+        "image": "https://www.emporioamato.it/public/categorie/accessori per animali.svg",
+        "url": "https://www.emporioamato.it/settore/31/accessori-per-animali",
+        "subcategories": [
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          },
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          }
+        ]
+      },
+      {
+        "name": "accessori per animali",
+        "image": "https://www.emporioamato.it/public/categorie/accessori per animali.svg",
+        "url": "https://www.emporioamato.it/settore/31/accessori-per-animali",
+        "subcategories": [
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          },
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Alimentari",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "caffè, infusi e zucchero",
+        "image": "https://www.emporioamato.it/public/categorie/caffe tisane e zucchero-01.svg",
+        "url": "https://www.emporioamato.it/settore/12/caffè-infusi-e-zucchero",
+        "subcategories": [
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          },
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          }
+        ]
+      },
+      {
+        "name": "caffè, infusi e zucchero",
+        "image": "https://www.emporioamato.it/public/categorie/caffe tisane e zucchero-01.svg",
+        "url": "https://www.emporioamato.it/settore/12/caffè-infusi-e-zucchero",
+        "subcategories": [
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          },
+          {
+            "name": "bicarbonato - soda e perborato",
+            "image": "https://www.emporioamato.it/public/categorie/bicarbonato.svg",
+            "url": "https://www.emporioamato.it/settore/2601001/bicarbonato---soda-e-perborato"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Bevande",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "acqua, bibite, succhi e aperitivi",
+        "image": "https://www.emporioamato.it/public/categorie/acqua bibite succhi e aperitivi-01.svg",
+        "url": "https://www.emporioamato.it/settore/15/acqua-bibite-succhi-e-aperitivi",
+        "subcategories": [
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          },
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          }
+        ]
+      },
+      {
+        "name": "acqua, bibite, succhi e aperitivi",
+        "image": "https://www.emporioamato.it/public/categorie/acqua bibite succhi e aperitivi-01.svg",
+        "url": "https://www.emporioamato.it/settore/15/acqua-bibite-succhi-e-aperitivi",
+        "subcategories": [
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          },
+          {
+            "name": "acque minerali",
+            "image": "https://www.emporioamato.it/public/categorie/acqueminerali.svg",
+            "url": "https://www.emporioamato.it/settore/1112001/acque-minerali"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Per il bambino",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "alimenti prima infanzia",
+        "image": "https://www.emporioamato.it/public/categorie/alimenti prima infanzia-01.svg",
+        "url": "https://www.emporioamato.it/settore/13/alimenti-prima-infanzia",
+        "subcategories": [
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          },
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          }
+        ]
+      },
+      {
+        "name": "alimenti prima infanzia",
+        "image": "https://www.emporioamato.it/public/categorie/alimenti prima infanzia-01.svg",
+        "url": "https://www.emporioamato.it/settore/13/alimenti-prima-infanzia",
+        "subcategories": [
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          },
+          {
+            "name": "alimenti prima infanzia",
+            "image": "https://www.emporioamato.it/public/categorie/alimentiprimainfanzia.svg",
+            "url": "https://www.emporioamato.it/settore/1275001/alimenti-prima-infanzia"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Per la casa",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "accessori e pulizia casa",
+        "image": "https://www.emporioamato.it/public/categorie/accessori e pulizia casa-01.svg",
+        "url": "https://www.emporioamato.it/settore/19/accessori-e-pulizia-casa",
+        "subcategories": [
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          },
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          }
+        ]
+      },
+      {
+        "name": "accessori e pulizia casa",
+        "image": "https://www.emporioamato.it/public/categorie/accessori e pulizia casa-01.svg",
+        "url": "https://www.emporioamato.it/settore/19/accessori-e-pulizia-casa",
+        "subcategories": [
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          },
+          {
+            "name": "accendigas",
+            "image": "https://www.emporioamato.it/public/categorie/accendigas.svg",
+            "url": "https://www.emporioamato.it/settore/2909002/accendigas"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Per la persona",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "assorbenti e incontinenza",
+        "image": "https://www.emporioamato.it/public/categorie/assorbenti e pannolini per incontinenti.svg",
+        "url": "https://www.emporioamato.it/settore/29/assorbenti-e-incontinenza",
+        "subcategories": [
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          },
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          }
+        ]
+      },
+      {
+        "name": "assorbenti e incontinenza",
+        "image": "https://www.emporioamato.it/public/categorie/assorbenti e pannolini per incontinenti.svg",
+        "url": "https://www.emporioamato.it/settore/29/assorbenti-e-incontinenza",
+        "subcategories": [
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          },
+          {
+            "name": "assorbenti",
+            "image": "https://www.emporioamato.it/public/categorie/assorbenti.svg",
+            "url": "https://www.emporioamato.it/settore/2532001/assorbenti"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Amici animali",
+    "image": null,
+    "url": "#",
+    "subcategories": [
+      {
+        "name": "accessori per animali",
+        "image": "https://www.emporioamato.it/public/categorie/accessori per animali.svg",
+        "url": "https://www.emporioamato.it/settore/31/accessori-per-animali",
+        "subcategories": [
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          },
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          }
+        ]
+      },
+      {
+        "name": "accessori per animali",
+        "image": "https://www.emporioamato.it/public/categorie/accessori per animali.svg",
+        "url": "https://www.emporioamato.it/settore/31/accessori-per-animali",
+        "subcategories": [
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          },
+          {
+            "name": "accessori per animali",
+            "image": "https://www.emporioamato.it/public/categorie/accessoriperanimali.svg",
+            "url": "https://www.emporioamato.it/settore/2908001/accessori-per-animali"
+          }
+        ]
+      }
+    ]
+  }
+]

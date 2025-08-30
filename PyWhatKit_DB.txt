@@ -1,0 +1,55 @@
+Date: 31/3/2025
+Time: 12:55
+Phone Number: +393663316020
+Message: Ciao! Questo è un messaggio inviato con Python 🚀
+--------------------
+Date: 31/3/2025
+Time: 12:58
+Phone Number: +393663316020
+Message: Ciao! Questo è un messaggio inviato con Python 🚀
+--------------------
+Date: 31/3/2025
+Time: 12:59
+Phone Number: +393663316020
+Message: Ciao! Questo è un messaggio inviato con Python 🚀
+--------------------
+Date: 1/4/2025
+Time: 11:55
+Phone Number: +393663316020
+Message: Ciao! Questo è un messaggio inviato con Python 🚀
+--------------------
+Date: 22/8/2025
+Time: 17:43
+Phone Number: +393663316020
+Message: Ciao Piccininni_Antonio,Per completare la tua registrazione, clicca su questo link: http://localhost:5000/complete_registration/ImEucGljY2luaW5uaUBsaWJlcm8uaXQi.aKiP9Q.SYIsAo05Hn2zE2Lx-pr2gl5Wk9YIl link scadrà tra un'ora.
+--------------------
+Date: 22/8/2025
+Time: 17:48
+Phone Number: +393663316020
+Message: Ciao Ninni,Per completare la tua registrazione, clicca su questo link: http://localhost:5000/complete_registration/ImEucGljY2luaW5uaUBsaWJlcm8uaXQi.aKiRMw.slT3577DmMVZinAtwD6kx1I_D0gIl link scadrà tra un'ora.
+--------------------
+Date: 25/8/2025
+Time: 12:39
+Phone Number: +393491669883
+Message: Ciao antonio,Il tuo ordine #3 è stato registrato per il pagamento in contanti presso la filiale!Totale da pagare: 25.64 €.Per visualizzare i dettagli del tuo ordine, clicca qui: http://localhost:5000/mostra_dettagli_ordine/3Ti aspettiamo!
+--------------------
+Date: 25/8/2025
+Time: 12:51
+Phone Number: +393491669883
+Message: Ciao antonio,Il tuo ordine #4 è stato registrato per il pagamento in contanti presso la filiale!Totale da pagare: 17.34 €.Per visualizzare i dettagli del tuo ordine, clicca qui sotto:http://localhost:5000/mostra_dettagli_ordine/4Ti aspettiamo!
+--------------------
+Date: 25/8/2025
+Time: 13:1
+Phone Number: +393491669883
+Message: Ciao antonio,Il tuo ordine #5 è stato registrato per il pagamento in contanti presso la filiale!Totale da pagare: 3.38 €.Per visualizzare i dettagli del tuo ordine, clicca qui sotto: http://localhost:5000/mostra_dettagli_ordine/5Ti aspettiamo!
+--------------------
+Date: 25/8/2025
+Time: 13:5
+Phone Number: +393491669883
+Message: Ciao antonio,Il tuo ordine #6 è stato registrato per il pagamento in contanti presso la filiale!Totale da pagare: 4.88 €.Per visualizzare i dettagli del tuo ordine, clicca qui sotto:http://localhost:5000/mostra_dettagli_ordine/6Ti aspettiamo!
+--------------------
+Date: 25/8/2025
+Time: 13:29
+Phone Number: +393491669883
+Message: f"Ciao {current_user.username}," f"Il tuo ordine #{nuovo_ordine_int.id} è stato registrato per il pagamento in contanti presso la filiale!" f"Totale da pagare: {nuovo_ordine_int.totale_finale:.2f} €." # Un solo newline qui f"Per visualizzare i dettagli del tuo ordine, clicca qui sotto:" f"{order_details_url}" # L'URL è ora l'unica cosa sulla sua riga, senza ulteriori subito dopo f"Ti aspettiamo!" # Gli a capo per "Ti aspettiamo!" sono spostati quiCiao antonio,Il tuo ordine #7 è stato registrato!Totale: *5.23 €*Per i dettagli del ordine:👉 *[CLICCA QUI](http://localhost:5000/mostra_dettagli_ordine/7)* 👈Ti aspettiamo in filiale!
+--------------------

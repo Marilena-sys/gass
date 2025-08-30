@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Il Nostro Shop</h2>
+
+    {% if not SHOP_ENABLED %}
+    <div class="alert alert-warning text-center" role="alert">
+        <h4 class="alert-heading">Shop Momentaneamente Disabilitato!</h4>
+        <p>Al momento non è possibile effettuare acquisti o aggiungere prodotti al carrello. Riprova più tardi.</p>
+    </div>
+    {% endif %}
+
+    <div class="alert alert-info text-center" role="alert">
+        <p class="mb-0">
+            Limite massimo di prodotti per articolo: 
+            <strong>
+                {% if MAX_QUANTITY_IN_CART == -1 %}
+                    Nessun limite
+                {% else %}
+                    {{ MAX_QUANTITY_IN_CART }}
+                {% endif %}
+            </strong>
+        </p>
+        <p class="mb-0">
+            Limite massimo di spesa per il checkout: 
+            <strong>
+                {% if MAX_TOTAL_PRICE == -1 %}
+                    Nessun limite
+                {% else %}
+                    {{ "%.2f"|format(MAX_TOTAL_PRICE) }} €
+                {% endif %}
+            </strong>
+        </p>
+                <p class="mb-0">
+            Contributo per spesa: 
+            <strong>
+                {% if CONTRIBUTO_SPESA == -1 %}
+                    Non applicato
+                {% else %}
+                    {{ "%.2f"|format(CONTRIBUTO_SPESA) }} €
+                {% endif %}
+            </strong>
+        </p>
+        <p class="mb-0">
+            Quota associativa mensile: 
+            <strong>
+                {% if QUOTA_ASSOCIATIVA_MENSILE == -1 %}
+                    Non applicata
+                {% else %}
+                    {{ "%.2f"|format(QUOTA_ASSOCIATIVA_MENSILE) }} €
+                {% endif %}
+            </strong>
+        </p>
+
+    </div>
+    <div class="row mb-4 justify-content-center">
+        <div class="col-md-8">
+            <form method="GET" action="{{ url_for('shop') }}">
+                <div class="input-group input-group-lg">
+                    <input type="text" class="form-control" placeholder="Cerca prodotti per descrizione, codice o brand..." name="query" value="{{ search_query }}">
+                    <select class="form-control" id="categoria_selezionata" name="categoria_selezionata">
+                        <option value="tutte" {% if not categoria_selezionata or categoria_selezionata == 'tutte' %}selected{% endif %}>Tutte le Categorie</option>
+                        {% for cat in categorie %}
+                        <option value="{{ cat }}" {% if categoria_selezionata == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                {% if prodotti %}
+                    {% for prodotto in prodotti %}
+                    <div class="col d-flex align-items-stretch" id="prodotto-{{ prodotto.codice_articolo }}"> {# AGGIUNTO ID UNIVOCO QUI #}
+                        <div class="card h-100 border-1 rounded-3 shadow-sm">
+                            {% if 'FRESCO' in prodotto.categoria.upper() %}
+                                <span class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-success" style="z-index: 1;">
+                                    {{ prodotto.badge.upper() }}
+                                </span>
+                            {% elif prodotto.volantino and prodotto.volantino == "Sì" %}
+                                <span class="position-absolute top-0 start-0 m-2 badge rounded-pill bg-danger" style="z-index: 1;">
+                                    PROMO
+                                </span>
+                            {% endif %}
+
+                            <img src="{{ prodotto.url_immagine if prodotto.url_immagine else url_for('static', filename='placeholder.png') }}" 
+                                 class="card-img-top p-3 img-fluid mx-auto d-block img-ingrandibile" 
+                                 alt="{{ prodotto.descrizione }}" 
+                                 style="max-height: 200px; width: auto; object-fit: contain; cursor: pointer;">
+                            
+                            <div class="card-body d-flex flex-column text-center">
+                                <h6 class="card-title text-uppercase fw-bold mb-2">{{ prodotto.descrizione }}</h6>
+                                <p class="card-text text-muted mb-1">
+                                    <small>Brand: {{ prodotto.brand }}</small>
+                                </p>
+                                
+                                <h5 class="my-2 fw-bold text-success">
+                                    €{{ "%.2f"|format(prodotto.prezzo) }}
+                                </h5>
+
+                                <div class="mb-2">
+                                    <small class="text-primary">Data di ritiro stimata: <strong>{{ prodotto.data_ritiro if prodotto.data_ritiro else 'Info non disponibile' }}</strong></small>
+                                </div>
+
+                                <div class="mt-auto">
+                                    <form action="{{ url_for('aggiungi_al_carrello', idx=prodotto.codice_articolo) }}" method="POST">
+                                        <div class="input-group">
+                                            <input type="number" name="quantita" class="form-control text-center" value="1" min="1" aria-label="Quantità" {% if not SHOP_ENABLED %}disabled{% endif %}>
+                                            
+                                            <div class="product-actions">
+                                                
+                                                {% if 'FRESCO' in prodotto.categoria.upper() or prodotto.disponibilita > 20 %}
+                                                    <button class="btn btn-primary add-to-cart" 
+                                                            data-id="{{ prodotto.codice_articolo }}"
+                                                            data-disponibilita="{{ prodotto.disponibilita }}"
+                                                            {% if not SHOP_ENABLED %}disabled{% endif %}>
+                                                        Aggiungi al carrello
+                                                    </button>
+                                                {% else %}
+                                                    <span class="availability-text text-muted">Esaurito</span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="availability-info">
+                                                Giacenza: {{ prodotto.disponibilita }} unità
+                                            </div>                                                                                                   
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <p class="text-center">Nessun prodotto trovato per la categoria o la ricerca specificata.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imageModalLabel">Anteprima Prodotto</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalImage" src="" class="img-fluid" alt="Immagine ingrandita">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Logica esistente per il modale dell'immagine
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+
+        document.querySelectorAll('.img-ingrandibile').forEach(item => {
+            item.addEventListener('click', event => {
+                const imageUrl = event.target.src;
+                modalImage.src = imageUrl;
+                const modalInstance = new bootstrap.Modal(modal);
+                modalInstance.show();
+            });
+        });
+
+        // Logica per lo scroll all'ultimo prodotto aggiunto
+        const lastAddedProductId = localStorage.getItem('lastAddedProductId');
+        if (lastAddedProductId) {
+            const targetElement = document.getElementById(`prodotto-${lastAddedProductId}`);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            localStorage.removeItem('lastAddedProductId'); // Rimuovi dopo l'uso
+        }
+
+        // Aggiungi event listener per i form di aggiunta al carrello
+        document.querySelectorAll('form[action*="aggiungi_al_carrello"]').forEach(form => {
+            form.addEventListener('submit', function(event) {
+                // Assicurati che il pulsante abbia un attributo data-id con il codice_articolo
+                const productId = this.querySelector('.add-to-cart').dataset.id;
+                if (productId) {
+                    localStorage.setItem('lastAddedProductId', productId);
+                }
+            });
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,711 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    /* Stili generali per il layout a due colonne */
+    .scrollable-list {
+        height: calc(100vh - 120px); /* Altezza totale meno header e margini. Regola se necessario. */
+        overflow-y: auto;
+        padding-right: 15px; /* Spazio per la scrollbar */
+    }
+
+    .sticky-form {
+        position: sticky;
+        top: 80px; /* Regola questo valore in base all'altezza del tuo header */
+        align-self: flex-start; /* Assicura che la colonna sticky si allinei in alto */
+        padding-top: 20px; /* Spazio dal top per non attaccarsi all'header */
+    }
+
+    /* Stili per rendere la tabella "stacking" sempre attiva */
+    #productsTable thead {
+        display: none;
+    }
+
+    /* Trasforma ogni riga del corpo della tabella in un blocco, sempre */
+    #productsTable tbody tr {
+        display: block;
+        margin-bottom: 1.5rem; /* Spazio tra i record impilati */
+        border: 1px solid #dee2e6;
+        padding: 1rem;
+        border-radius: .25rem;
+        background-color: #f8f9fa; /* Sfondo leggero per distinguere i blocchi */
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); /* Leggera ombra */
+    }
+
+    /* Per ogni cella (td) di una riga, trasforma in blocco e aggiungi etichetta */
+    #productsTable tbody td {
+        display: block;
+        text-align: right; /* Allinea il valore a destra */
+        padding-left: 50%; /* Spazio per l'etichetta */
+        position: relative; /* Per posizionare l'etichetta */
+    }
+
+    /* Crea le pseudo-elementi (etichette) prima di ogni cella */
+    #productsTable tbody td::before {
+        content: attr(data-label); /* Usa l'attributo data-label come contenuto */
+        position: absolute;
+        left: 0;
+        width: 45%; /* Larghezza dell'etichetta */
+        padding-left: 1rem; /* Spazio a sinistra per l'etichetta */
+        font-weight: bold;
+        text-align: left; /* Allinea l'etichetta a sinistra */
+    }
+
+    /* Stili specifici per il layout su schermi piccoli (meno di 768px, tipico per Bootstrap sm) */
+    @media (max-width: 767.98px) {
+        .col-md-6.scrollable-list, .col-md-6.sticky-form {
+            width: 100%; /* Le colonne occupano tutta la larghezza */
+            max-width: 100%;
+        }
+        .container-fluid.d-flex.flex-column.flex-md-row {
+            flex-direction: column !important; /* Forza la colonna */
+        }
+        .sticky-form {
+            position: static; /* Rimuove sticky su mobile */
+            padding-top: 0;
+        }
+        .scrollable-list {
+            height: auto; /* Altezza automatica su mobile */
+        }
+    }
+
+    /* Stili specifici per la cella delle azioni e URL Fornitore, sempre */
+    #productsTable tbody td[data-label="Azioni"],
+    #productsTable tbody td[data-label="URL Fornitore"],
+    #productsTable tbody td[data-label="Storico Variazioni"] { /* Aggiunto il label per la nuova colonna */
+        text-align: center; /* Centra i bottoni/icona nel blocco azioni/link */
+        padding-left: 10px !important; /* Non ha bisogno di spazio per la label */
+    }
+    #productsTable tbody td[data-label="Azioni"]::before,
+    #productsTable tbody td[data-label="URL Fornitore"]::before,
+    #productsTable tbody td[data-label="Storico Variazioni"]::before { /* Aggiunto il label per la nuova colonna */
+        content: none; /* Assicurati che non ci sia label per le azioni o l'URL fornitore */
+    }
+
+    /* Stili per le immagini nella tabella (mantengono la loro dimensione compatta) */
+    #productsTable img.img-thumbnail {
+        display: block; /* Per centrare l'immagine se necessario */
+        margin: 0 auto;
+        width: 50px; 
+        height: 50px;
+        object-fit: cover;
+    }
+
+    /* Gestione della colonna del form, che ora può diventare statica prima */
+    @media (max-width: 991px) { /* La colonna del form diventa statica su schermi più piccoli */
+        .sticky-form {
+            position: static;
+            top: auto;
+            padding-top: 0;
+            margin-top: 20px; /* Aggiunge spazio tra la lista e il form impilato */
+        }
+        .scrollable-list { /* Rimuove lo scroll anche per la lista se il form è statico */
+            height: auto;
+            overflow-y: visible;
+        }
+    }
+
+    /* Stili per il modale delle variazioni */
+    .modal-body-variations {
+        max-height: 60vh; /* Altezza massima per lo scroll */
+        overflow-y: auto;
+        /* Per la tabella interna */
+        padding: 0; /* Rimuovi padding per estendere la tabella */
+    }
+
+    /* Stili specifici per la tabella delle variazioni */
+    #variationsTable {
+        width: 100%;
+        margin-bottom: 0; /* Nessun margine sotto la tabella nel modale */
+    }
+    #variationsTable thead th {
+        background-color: #f0f0f0; /* Sfondo per l'intestazione della tabella */
+        position: sticky;
+        top: 0;
+        z-index: 1; /* Assicura che l'intestazione rimanga sopra lo scorrimento */
+    }
+    #variationsTable tbody tr {
+        display: table-row; /* Sovrascrivi il display:block delle righe per le tabelle normali */
+        border: none; /* Rimuovi i bordi esterni */
+        box-shadow: none; /* Rimuovi l'ombra */
+        background-color: transparent; /* Rimuovi sfondo */
+    }
+    #variationsTable tbody td {
+        display: table-cell; /* Sovrascrivi il display:block delle celle per le tabelle normali */
+        text-align: left; /* Allinea a sinistra di default */
+        padding-left: 0.75rem; /* Padding standard per le celle */
+        position: static; /* Rimuovi posizionamento relativo */
+    }
+    #variationsTable tbody td::before {
+        content: none; /* Rimuovi le etichette per la tabella interna */
+    }
+    #variationsTable .badge {
+        font-size: 0.75em;
+        padding: 0.4em 0.6em;
+        vertical-align: middle;
+        margin-left: 0; /* Rimuovi margine sinistro */
+    }
+</style>
+
+<div class="container-fluid mt-5 pt-5">
+    <h2 class="text-center mb-4">Gestione Prodotti</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="row">
+
+        {# COLONNA SINISTRA: ELENCO PRODOTTI (Sempre impilato) #}
+        <div class="col-md-8 scrollable-list">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>Elenco Prodotti</h4>
+                    <input type="text" id="searchInput" class="form-control w-25" placeholder="Cerca prodotti...">
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Codice</th>
+                                    <th>Immagine</th>
+                                    <th>Descrizione</th>
+                                    <th>Prezzo</th>
+                                    <th>Prezzo Un.</th>
+                                    <th>Fornitore</th>
+                                    <th>Brand</th>
+                                    <th>Categoria</th>
+                                    <th>Badge</th>
+                                    <th>Volantino</th>
+                                    <th>Disponibilità</th>
+                                    <th>URL Fornitore</th>
+                                    <th>Storico Variazioni</th> {# NUOVA INTESTAZIONE #}
+                                    <th>Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                <tr class="product-row"
+                                    data-id="{{ product.id }}"
+                                    data-codice_articolo="{{ product.codice_articolo }}"
+                                    data-descrizione="{{ product.descrizione }}"
+                                    data-prezzo="{{ '%.2f'|format(product.prezzo) }}"
+                                    data-prezzo_un="{{ product.prezzo_un }}"
+                                    data-cod_fornitore="{{ product.cod_fornitore }}"
+                                    data-fornitore_ragionesociale_display="{{ product.fornitore.ragionesociale if product.fornitore else '' }}"
+                                    data-brand="{{ product.brand }}"
+                                    data-categoria="{{ product.categoria }}"
+                                    data-badge="{{ product.badge }}"
+                                    data-volantino="{{ product.volantino }}"
+                                    data-disponibilita="{{ product.disponibilita }}"
+                                    data-url_prodotto_fornitore="{{ product.url_prodotto_fornitore }}"
+                                    data-url_immagine="{{ product.url_immagine }}"> 
+                                    <td data-label="ID">{{ product.id }}</td>
+                                    <td data-label="Codice">{{ product.codice_articolo }}</td>
+                                    <td data-label="Immagine">
+                                        <img src="{{ product.url_immagine if product.url_immagine else url_for('static', filename='img/products/default_product.png') }}"
+                                             class="img-thumbnail" width="50">
+                                    </td>
+                                    <td data-label="Descrizione">{{ product.descrizione }}</td>
+                                    <td data-label="Prezzo">€{{ "%.2f"|format(product.prezzo) }}</td>
+                                    <td data-label="Prezzo Un.">{{ product.prezzo_un if product.prezzo_un else 'N/A' }}</td>
+                                    <td data-label="Fornitore">{{ product.fornitore.ragionesociale if product.fornitore else 'N/A' }}</td>
+                                    <td data-label="Brand">{{ product.brand if product.brand else 'N/A' }}</td>
+                                    <td data-label="Categoria">{{ product.categoria }}</td>
+                                    <td data-label="Badge">{{ product.badge if product.badge else 'N/A' }}</td>
+                                    <td data-label="Volantino">{{ product.volantino if product.volantino else 'N/A' }}</td>
+                                    <td data-label="Disponibilità">{{ product.disponibilita if product.disponibilita else 'N/A' }}</td>
+                                    <td data-label="URL Fornitore">
+                                        {% if product.url_prodotto_fornitore %}
+                                            <a href="{{ product.url_prodotto_fornitore }}" target="_blank" class="btn btn-sm btn-link" title="Vai al prodotto fornitore"><i class="fas fa-external-link-alt"></i></a>
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                    {# NUOVA COLONNA PER LE VARIAZIONI #}
+                                    <td data-label="Storico Variazioni">
+                                        {% if product.variazioni_prodotto %}
+                                            <button type="button" class="btn btn-sm btn-secondary view-variations-button" 
+                                                    data-bs-toggle="modal" data-bs-target="#variationsModal" 
+                                                    data-product-id="{{ product.id }}" 
+                                                    data-product-desc="{{ product.descrizione }}"
+                                                    title="Visualizza storico variazioni">
+                                                <i class="fas fa-history me-1"></i> ({{ product.variazioni_prodotto|length }})
+                                            </button>
+                                        {% else %}
+                                            Nessuna
+                                        {% endif %}
+                                    </td>
+                                    <td data-label="Azioni" class="actions-cell">
+                                        {# I bottoni sono SEMPRE visibili #}
+                                        <div class="d-flex justify-content-center"> 
+                                            <button type="button" class="btn btn-sm btn-info me-1 edit-product-btn" title="Modifica" data-product-id="{{ product.id }}">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger"
+                                                    data-bs-toggle="modal" data-bs-target="#confirmDeleteModal{{ product.id }}" title="Elimina">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="modal fade" id="confirmDeleteModal{{ product.id }}" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Conferma Eliminazione</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        Sei sicuro di voler eliminare "{{ product.descrizione }}" (Cod. {{ product.codice_articolo }})?
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annulla</button>
+                                                        <form action="{{ url_for('admin_delete_product', product_id=product.id) }}" method="POST">
+                                                            <button type="submit" class="btn btn-danger">Elimina</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="15" class="text-center" data-label="Messaggio">Nessun prodotto trovato.</td> {# colspan aumentato #}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# COLONNA DESTRA: FORM AGGIUNTA/MODIFICA PRODOTTO (Fissa su desktop, impilata su mobile) #}
+        <div class="col-md-4 sticky-form"> 
+            <div class="card mb-4" id="productFormCard">
+                <div class="card-header">
+                    <h4 id="formTitle">Aggiungi Nuovo Prodotto</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin_products') }}" enctype="multipart/form-data" id="productForm">
+                        {{ form.hidden_tag() }}
+
+                        {{ form.id(type="hidden", id="form_product_id") }}
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    {{ form.codice_articolo.label(class="form-label") }}
+                                    {{ form.codice_articolo(class="form-control", id="codice_articolo_field") }}
+                                    {% for error in form.codice_articolo.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.descrizione.label(class="form-label") }}
+                                    {{ form.descrizione(class="form-control", rows="3", id="descrizione_field") }}
+                                    {% for error in form.descrizione.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.prezzo.label(class="form-label") }}
+                                    <div class="input-group">
+                                        <span class="input-group-text">€</span>
+                                        {{ form.prezzo(class="form-control", step="0.01", id="prezzo_field") }}
+                                    </div>
+                                    {% for error in form.prezzo.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.prezzo_un.label(class="form-label") }}
+                                    {{ form.prezzo_un(class="form-control", id="prezzo_un_field") }}
+                                    {% for error in form.prezzo_un.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    {{ form.cod_fornitore.label(class="form-label") }}
+                                    {{ form.cod_fornitore(class="form-select", id="cod_fornitore_field") }}
+                                    {% for error in form.cod_fornitore.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.brand.label(class="form-label") }}
+                                    {{ form.brand(class="form-control", id="brand_field") }}
+                                    {% for error in form.brand.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.categoria.label(class="form-label") }}
+                                    {{ form.categoria(class="form-control", id="categoria_field") }}
+                                    {% for error in form.categoria.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+
+                                <div class="mb-3">
+                                    {{ form.badge.label(class="form-label") }}
+                                    {{ form.badge(class="form-control", id="badge_field") }}
+                                    {% for error in form.badge.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    {{ form.volantino.label(class="form-label") }}
+                                    {{ form.volantino(class="form-control", id="volantino_field") }}
+                                    {% for error in form.volantino.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    {{ form.disponibilita.label(class="form-label") }}
+                                    {{ form.disponibilita(class="form-control", id="disponibilita_field") }}
+                                    {% for error in form.disponibilita.errors %}
+                                        <div class="text-danger small">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.url_prodotto_fornitore.label(class="form-label") }}
+                            {{ form.url_prodotto_fornitore(class="form-control", id="url_prodotto_fornitore_field") }}
+                            {% for error in form.url_prodotto_fornitore.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.url_immagine.label(class="form-label") }}
+                            {{ form.url_immagine(class="form-control", accept="image/*") }} {# input type="file" #}
+                            {% for error in form.url_immagine.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            <div id="current_image_container" class="mt-2">
+                                {# L'immagine di default viene caricata qui, poi aggiornata da JS in modalità modifica #}
+                                <img src="{{ url_for('static', filename='img/products/default_product.png') }}"
+                                     class="img-thumbnail" width="150" id="product_display_image">
+                                <small class="text-muted d-block mt-1" id="image_tip">L'immagine apparirà qui quando modifichi un prodotto.</small>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary" id="submitButton">
+                                <i class="fas fa-plus me-2"></i>Aggiungi Prodotto {# Il testo qui è il default, sarà aggiornato dal JS #}
+                            </button>
+                            <button type="button" class="btn btn-secondary" id="newProductButton" style="display:none;">
+                                <i class="fas fa-plus me-2"></i>Nuovo Prodotto
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{# MODALE PER LA STORICITÀ DELLE VARIAZIONI #}
+<div class="modal fade" id="variationsModal" tabindex="-1" aria-labelledby="variationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="variationsModalLabel">Storico Variazioni per Prodotto: <span id="productNameInModal"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-variations" id="variationsList">
+                <table class="table table-striped table-hover table-sm" id="variationsTable">
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Utente</th>
+                            <th>Campo</th>
+                            <th>Vecchio Valore</th>
+                            <th>Nuovo Valore</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {# Le variazioni verranno caricate qui via JavaScript #}
+                        <tr><td colspan="5" class="text-center text-muted">Caricamento storico...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Chiudi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const productsTable = document.getElementById('productsTable'); 
+    const productRows = productsTable.querySelectorAll('tbody tr.product-row');
+    const allEditButtons = document.querySelectorAll('.edit-product-btn'); 
+
+    const productForm = document.getElementById('productForm');
+    const formProductId = document.getElementById('form_product_id');
+    const formTitle = document.getElementById('formTitle');
+    const submitButton = document.getElementById('submitButton');
+    const newProductButton = document.getElementById('newProductButton');
+    const productDisplayImage = document.getElementById('product_display_image');
+    const imageTip = document.getElementById('image_tip');
+    const productFormCard = document.getElementById('productFormCard');
+
+    // Il riferimento a 'cancelEditButton' è stato rimosso per evitare 'ReferenceError'.
+    // La funzionalità di "Annulla Modifica / Nuovo Prodotto" è gestita da 'newProductButton'.
+
+    const formFields = {
+        'id': formProductId, 
+        'codice_articolo': document.getElementById('codice_articolo_field'),
+        'descrizione': document.getElementById('descrizione_field'),
+        'prezzo': document.getElementById('prezzo_field'),
+        'prezzo_un': document.getElementById('prezzo_un_field'),
+        'cod_fornitore': document.getElementById('cod_fornitore_field'),
+        'brand': document.getElementById('brand_field'),
+        'categoria': document.getElementById('categoria_field'),
+        'badge': document.getElementById('badge_field'),
+        'volantino': document.getElementById('volantino_field'),
+        'disponibilita': document.getElementById('disponibilita_field'),
+        'url_prodotto_fornitore': document.getElementById('url_prodotto_fornitore_field'),
+        'url_immagine': document.getElementById('url_immagine_field') 
+    };
+
+    function clearFormErrors() {
+        for (const key in formFields) {
+            if (formFields[key] && formFields[key].classList.contains('is-invalid')) {
+                formFields[key].classList.remove('is-invalid');
+            }
+            const errorDiv = formFields[key] ? formFields[key].nextElementSibling : null;
+            if (errorDiv && errorDiv.classList.contains('text-danger')) {
+                errorDiv.innerHTML = '';
+            }
+        }
+    }
+
+    function setFormToAddMode() {
+        clearFormErrors();
+        productForm.reset();
+        formFields.id.value = '';
+        formTitle.textContent = 'Aggiungi Nuovo Prodotto';
+        submitButton.innerHTML = '<i class="fas fa-plus me-2"></i>Aggiungi Prodotto';
+        productForm.action = "{{ url_for('admin_products') }}";
+        newProductButton.style.display = 'none'; // Nasconde il bottone "Nuovo Prodotto" quando si è già in modalità Aggiungi
+        productDisplayImage.src = "{{ url_for('static', filename='img/products/default_product.png') }}";
+        imageTip.textContent = 'L\'immagine apparirà qui quando modifichi un prodotto.';
+    }
+
+    function setFormToEditMode(productDataElement) {
+        clearFormErrors();
+        
+        formFields.id.value = productDataElement.dataset.id; 
+
+        for (const key in formFields) {
+            // Ignora il campo 'id' e 'url_immagine' che saranno gestiti separatamente
+            if (formFields[key] && key !== 'id' && key !== 'url_immagine') { 
+                if (productDataElement.dataset[key]) {
+                    formFields[key].value = productDataElement.dataset[key];
+                    // Per i campi numerici come prezzo, assicurati che siano formattati correttamente
+                    if (key === 'prezzo') {
+                        formFields[key].value = parseFloat(productDataElement.dataset[key]).toFixed(2);
+                    }
+                } else {
+                    formFields[key].value = '';
+                }
+            }
+        }
+        
+        formTitle.textContent = 'Modifica Prodotto';
+        submitButton.innerHTML = '<i class="fas fa-save me-2"></i>Salva Modifiche';
+        productForm.action = "{{ url_for('admin_products') }}/" + productDataElement.dataset.id; 
+        newProductButton.style.display = 'inline-block'; // Mostra il bottone "Nuovo Prodotto" in modalità Modifica
+
+        const imageUrlFromData = productDataElement.dataset.url_immagine;
+        if (imageUrlFromData) {
+            productDisplayImage.src = imageUrlFromData;
+            imageTip.textContent = 'Anteprima dall\'URL immagine attuale.';
+        } else {
+            productDisplayImage.src = "{{ url_for('static', filename='img/products/default_product.png') }}";
+            imageTip.textContent = 'Nessun URL immagine fornito.';
+        }
+    }
+
+    searchInput.addEventListener('input', function() {
+        const filter = this.value.toLowerCase();
+        productRows.forEach(row => {
+            const rowText = row.textContent.toLowerCase();
+            const fornitoreNameDisplay = row.dataset.fornitore_ragionesociale_display ? row.dataset.fornitore_ragionesociale_display.toLowerCase() : '';
+
+            row.style.display = (rowText.includes(filter) || fornitoreNameDisplay.includes(filter)) ? '' : 'none';
+        });
+    });
+
+    // Modificata per considerare i click sull'intera riga per la modalità modifica
+    productRows.forEach(row => {
+        row.addEventListener('click', function(event) {
+            // Impedisce che il click sui bottoni/link all'interno del td Azioni attivi anche il click sulla riga
+            if (event.target.closest('.edit-product-btn') || 
+                event.target.closest('.btn-danger') || 
+                event.target.closest('.btn-link') ||
+                event.target.closest('.view-variations-button')) { 
+                return;
+            }
+            // Evita di cliccare sulla riga "Nessun prodotto trovato"
+            if (row.querySelector('td[colspan="15"]')) { 
+                return;
+            }
+            setFormToEditMode(this);
+        });
+    });
+
+    // Usa allEditButtons per catturare i bottoni di modifica
+    allEditButtons.forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.stopPropagation(); // Evita che il click sul bottone scateni anche il click sulla riga
+            const productId = this.dataset.productId;
+            const rowToEdit = productsTable.querySelector(`tr[data-id="${productId}"]`);
+            if (rowToEdit) {
+                setFormToEditMode(rowToEdit);
+            }
+        });
+    });
+
+    // Listener per il bottone "Nuovo Prodotto" all'interno del form (che funge da "Annulla Modifica / Nuovo")
+    newProductButton.addEventListener('click', setFormToAddMode);
+
+
+    // FIX per la gestione dell'immagine caricata
+    if (formFields.url_immagine) { 
+        formFields.url_immagine.addEventListener('change', function() { 
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    productDisplayImage.src = e.target.result;
+                    imageTip.textContent = 'Nuova immagine selezionata.';
+                };
+                reader.readAsDataURL(this.files[0]);
+            } else {
+                if (formFields.id.value) { 
+                    const currentRow = productsTable.querySelector(`tr[data-id="${formFields.id.value}"]`);
+                    if (currentRow && currentRow.dataset.url_immagine) {
+                         productDisplayImage.src = currentRow.dataset.url_immagine;
+                         imageTip.textContent = 'Anteprima immagine corrente.';
+                    } else {
+                        productDisplayImage.src = "{{ url_for('static', filename='img/products/default_product.png') }}";
+                        imageTip.textContent = 'Nessun URL immagine fornito.';
+                    }
+                } else { 
+                    productDisplayImage.src = "{{ url_for('static', filename='img/products/default_product.png') }}";
+                    imageTip.textContent = 'Nessuna immagine selezionata.';
+                }
+            }
+        });
+    }
+
+    // Logica per gestire lo stato iniziale del form all'apertura della pagina
+    const initialFormId = formFields.id.value;
+    if (initialFormId && initialFormId !== '') {
+        const currentRow = productsTable.querySelector(`tr[data-id="${initialFormId}"]`);
+        if (currentRow) {
+            setFormToEditMode(currentRow);
+        } else {
+            setFormToAddMode(); 
+        }
+    } else {
+        setFormToAddMode(); 
+    }
+
+    // LOGICA PER IL MODALE DELLE VARIAZIONI
+    const variationsModal = new bootstrap.Modal(document.getElementById('variationsModal'));
+    const productNameInModal = document.getElementById('productNameInModal');
+    const variationsList = document.getElementById('variationsList'); 
+    const variationsTableBody = variationsList.querySelector('#variationsTable tbody');
+
+    const viewVariationsButtons = document.querySelectorAll('.view-variations-button'); 
+
+    viewVariationsButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            const productDesc = this.closest('tr').dataset.descrizione; 
+            productNameInModal.textContent = productDesc;
+            variationsTableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Caricamento storico...</td></tr>'; // Messaggio di caricamento
+
+            console.log(`DEBUG: Inizio fetch variazioni per prodotto ID: ${productId}, Descrizione: ${productDesc}`); // Debugging console
+            fetch(`/api/product/${productId}/variations`) 
+                .then(response => {
+                    console.log('DEBUG: Risposta fetch ricevuta. Status:', response.status, 'StatusText:', response.statusText); // Debugging console
+                    if (!response.ok) {
+                        return response.text().then(text => { // Legge la risposta come testo per il debug
+                            console.error('DEBUG: Risposta non OK. Contenuto:', text); // Debugging console
+                            try {
+                                const errorData = JSON.parse(text);
+                                throw new Error(`HTTP error! Status: ${response.status}, Errore Backend: ${errorData.error || 'Sconosciuto'}`);
+                            } catch (e) {
+                                throw new Error(`HTTP error! Status: ${response.status}, Impossibile parsare errore JSON: ${text}`);
+                            }
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('DEBUG: Dati variazioni ricevuti:', data); // Debugging console
+                    variationsTableBody.innerHTML = ''; // Svuota il messaggio di caricamento
+                    if (data.variations && data.variations.length > 0) {
+                        data.variations.forEach(v => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${new Date(v.data).toLocaleString()}</td>
+                                <td>${v.username}</td>
+                                <td><span class="badge bg-primary">${v.campo}</span></td>
+                                <td>${v.vecchio_valore}</td>
+                                <td>${v.nuovo_valore}</td>
+                            `;
+                            variationsTableBody.appendChild(row);
+                        });
+                    } else {
+                        variationsTableBody.innerHTML = '<tr><td colspan="5" class="text-muted text-center">Nessuna variazione trovata per questo prodotto.</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('DEBUG: Errore finale nel recupero delle variazioni:', error); // Debugging console
+                    variationsTableBody.innerHTML = `<tr><td colspan="5" class="text-danger text-center">Impossibile caricare le variazioni: ${error.message || error}. Controllare la console del browser per dettagli.</td></tr>`;
+                });
+        });
+    });
+});
+</script>
+{% endblock %}

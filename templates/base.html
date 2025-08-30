@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <title>Gruppo Acquisto Solidale e Sociale</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {# IMPORTANTE: RIMOSSO L'ATTRIBUTO 'integrity' DA BOOTSTRAP CSS #}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Delius&family=Playwrite+HU:wght@100..400&display=swap" rel="stylesheet"> 
+    {# Font Awesome: verifica che non abbia integrity o crossorigin se ti ha dato problemi #}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  </head>
+
+  <body>
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <nav class="navbar navbar-expand-lg fixed-top navbar-bianca">
+      <div class="container">
+        <a class="navbar-brand" href="{{url_for('home')}}">
+          <img src="{{ url_for('static', filename='logo.jpg') }}?v=1" alt="Logo" width="80" height="80" class="d-inline-block align-text-top" >
+        </a> 
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse ms-auto text-center" id="navbarScroll">
+          <ul class="navbar-nav m-auto my-2 my-lg-0">
+            <li class="nav-item">
+              <a class="nav-link active"  href="{{url_for('home')}}">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{url_for('login')}}">Accedi</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{url_for('register')}}">Registrati</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{url_for('logout')}}">Logout</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{url_for('shop')}}">Negozio</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="">Contatti</a>
+            </li>
+            
+            {# Blocco per il menu Amministratore #}
+            {% if current_user.is_authenticated and current_user.ruolo == "admin" %}
+              <li class="nav-item dropdown" id="adminMainMenu"> {# ID per rifermento JS #}
+                <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="fas fa-user-shield me-2"></i>Amministratore
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                  <li class="dropdown-submenu-hover"> {# Classe custom per JS #}
+                    <a class="dropdown-item dropdown-toggle" href="#" id="tablesDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                      <i class="fas fa-table me-2"></i>Tabelle
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="tablesDropdown"> {# Apertura a destra #}
+                      <li><a class="dropdown-item" href="{{ url_for('admin_products') }}"><i class="fas fa-box-open me-2"></i>Prodotti</a></li>
+                      <li><a class="dropdown-item" href="{{ url_for('admin_coupons') }}"><i class="fas fa-ticket-alt me-2"></i>Coupon</a></li>
+                      <li><a class="dropdown-item" href="{{ url_for('admin_carrello') }}"><i class="fas fa-shopping-cart me-2"></i>Carrello</a></li>
+                      <li><a class="dropdown-item" href="{{ url_for('admin_fornitori') }}"><i class="fas fa-truck me-2"></i>Fornitori</a></li>
+                      <li><hr class="dropdown-divider"></li> {# Linea separatrice opzionale #}
+                      {# LINK AGGIORNATO: Assicurati che questo sia corretto nel tuo file #}
+                      <li><a class="dropdown-item" href="{{ url_for('admin_ordini') }}">Gestione Ordini</a></li> {# NUOVO LINK #}
+                      <li><hr class="dropdown-divider"></li> {# Divisore per separare Utenti da altri CRUD #}
+                      <li><a class="dropdown-item" href="{{ url_for('admin_users') }}">Gestione Utenti</a></li> {# NUOVO LINK #}
+                      <li><hr class="dropdown-divider"></li>
+                      <li><a class="dropdown-item" href="{{ url_for('admin_upload_anagrafica_csv') }}">Aggiorna Anagrafica</a></li>
+                    </ul>
+                  </li>
+                  {# Puoi aggiungere altre voci qui se necessario #}
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="#">Altra Opzione Admin</a></li>
+                </ul>
+              </li>
+            {% endif %}
+            {# Fine blocco menu Amministratore #}
+
+          </ul>
+          <ul class="navbar-nav ms-auto">
+            {% if current_user.is_authenticated %}
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                    <img 
+                        src="{{ url_for('static', filename='img/profiles/' + current_user.immagine_profilo) }}" 
+                        alt="Avatar" 
+                        class="rounded-circle" 
+                        width="30" 
+                        height="30"
+                        onerror="this.src='{{ url_for('static', filename='img/profiles/default_user.png') }}'"
+                    >
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><span class="dropdown-item">Ciao, {{ current_user.username }}!</span></li>
+                    <li><a class="dropdown-item" href="{{ url_for('modifica_profilo') }}">
+                        <i class="fas fa-user-edit me-2"></i>Aggiorna Dati
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="nav-link" href="{{ url_for('login') }}">
+                    <img 
+                        src="{{ url_for('static', filename='img/profiles/blank_user.png') }}" 
+                        alt="Anonimo" 
+                        width="30" 
+                        height="30"
+                    >
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+
+          <button class="cart-button1 mx-5" onclick="">
+            <a href="{{ url_for('mostra_carrello') }}" class="btn btn-success">
+              <img src="{{ url_for('static', filename='img_cart.png') }}" alt="Aggiungi al carrello">
+            </a>
+            <span class="position-absolute top-60 start-70 translate-middle badge rounded-pill bg-success">
+              Prodotti: {{ carrello.numero_prodotti }} | Totale: €{{ "%.2f"|format(carrello.totale_spesa) }}
+            </span>
+          </button>
+
+          <form class="d-flex" role="search" action="\filtra" method="POST">
+            <input class="px-2 search" id="condizione" name="condizione" type="search" placeholder="Search" aria-label="Search">
+            <button class="btn0" type="submit">Cerca</button>
+          </form>
+        </div>
+      </div>
+    </nav>
+    {# BLOCCO CORRETTO: Cambiato 'consistance' in 'content' #}
+    {% block content %}
+    {% endblock%}
+    
+    {# SPOSTATO ALLA FINE DEL BODY: Best practice per performance #}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('.dropdown-submenu-hover').forEach(function(el) {
+            let submenuTimeout;
+            const submenu = el.querySelector('.dropdown-menu');
+
+            el.addEventListener('mouseenter', function() {
+                clearTimeout(submenuTimeout);
+                if (submenu) {
+                    submenu.style.left = '100%';
+                    submenu.style.top = '0';
+                    submenu.style.display = 'block';
+                }
+            });
+
+            el.addEventListener('mouseleave', function() {
+                submenuTimeout = setTimeout(function() {
+                    if (submenu) {
+                        submenu.style.display = 'none';
+                    }
+                }, 150); // Piccolo ritardo per transizione fluida
+            });
+
+            const toggle = el.querySelector('.dropdown-toggle');
+            if (toggle) {
+                toggle.addEventListener('click', function(e) {
+                    e.preventDefault(); 
+                    e.stopPropagation(); 
+                    if (submenu && submenu.style.display === 'block') {
+                        submenu.style.display = 'none';
+                    } else if (submenu) {
+                        document.querySelectorAll('.dropdown-submenu-hover .dropdown-menu').forEach(function(otherSubmenu) {
+                            if (otherSubmenu !== submenu) {
+                                otherSubmenu.style.display = 'none';
+                            }
+                        });
+                        submenu.style.left = '100%';
+                        submenu.style.top = '0';
+                        submenu.style.display = 'block';
+                    }
+                });
+            }
+        });
+
+        // Chiudi tutti i sottomenu quando si clicca al di fuori del menu principale Amministratore
+        document.addEventListener('click', function(e) {
+            const adminMainMenu = document.getElementById('adminMainMenu');
+            if (adminMainMenu && !adminMainMenu.contains(e.target)) {
+                document.querySelectorAll('.dropdown-submenu-hover .dropdown-menu').forEach(function(submenu) {
+                    submenu.style.display = 'none';
+                });
+            }
+        });
+    });
+    </script>  
+  </body>
+</html>

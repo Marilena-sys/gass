@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">
+        <i class="fas fa-user-edit me-2"></i> Modifica Profilo
+    </h2>
+    
+    <div class="card shadow">
+        <div class="card-body">
+            <form method="POST" novalidate enctype="multipart/form-data" id="profile-form">
+                {{ form.hidden_tag() }}
+                
+                <!-- Sezione Informazioni Personali -->
+                <h5 class="card-title mb-4">Informazioni Personali</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        {{ form.nome_completo.label(class="form-label") }}
+                        {{ form.nome_completo(class="form-control") }}
+                        {% for error in form.nome_completo.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        {{ form.telefono.label(class="form-label") }}
+                        {{ form.telefono(class="form-control") }}
+                        {% for error in form.telefono.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-12">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control") }}
+                        {% for error in form.email.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-12">
+                        {{ form.immagine_profilo.label(class="form-label") }}
+                        {{ form.immagine_profilo(class="form-control", accept=".jpg,.jpeg,.png,.gif") }}
+                        <small class="form-text text-muted">Formati accettati: JPG, PNG, GIF</small>
+                        
+                        {% if current_user.immagine_profilo %}
+                            <div class="mt-2">
+                                <img src="{{ url_for('static', filename='img/profiles/' + current_user.immagine_profilo) }}" 
+                                    width="100" class="rounded-circle border" alt="Immagine profilo">
+                                <p class="small text-muted mt-1">Anteprima immagine corrente</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    
+                </div>
+                
+                <!-- Sezione Indirizzo con Autocompletamento -->
+                <h5 class="card-title mb-4">Indirizzo Principale</h5>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        {{ form.via.label(class="form-label") }}
+                        <div class="input-group">
+                            {{ form.via(class="form-control", id="via", autocomplete="off", placeholder="Inizia a digitare...") }}
+                            <button class="btn btn-outline-secondary" type="button" id="find-address">
+                                <i class="fas fa-search-location"></i> Cerca
+                            </button>
+                        </div>
+                        <div id="address-suggestions" class="list-group mt-1 d-none"></div>
+                    </div>
+
+<!-- Mantieni tutti gli altri campi invariati -->
+                    
+                  
+                    <div class="col-md-4">
+                        {{ form.civico.label(class="form-label") }}
+                        {{ form.civico(class="form-control", id="civico", placeholder="N°") }}
+                        {% for error in form.civico.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.citta.label(class="form-label") }}
+                        {{ form.citta(class="form-control", id="citta") }}
+                        {% for error in form.citta.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.provincia.label(class="form-label") }}
+                        {{ form.provincia(class="form-control", id="provincia") }}
+                        {% for error in form.provincia.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="col-md-4">
+                        {{ form.cap.label(class="form-label") }}
+                        {{ form.cap(class="form-control", id="cap") }}
+                        {% for error in form.cap.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Sezione Negozio corretta -->
+                <h5 class="card-title mt-4 mb-3">Punto Ritiro Preferito</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form.negozio_id.label(class="form-label") }}
+                        {{ form.negozio_id(class="form-select") }}
+                        {% for error in form.negozio_id.errors %}
+                        <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Pulsanti -->
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save me-2"></i> Salva Modifiche
+                    </button>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary ms-2">
+                        Annulla
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const viaInput = document.getElementById("via");
+    const civicoInput = document.getElementById("civico");
+    const cittaInput = document.getElementById("citta");
+    const provinciaInput = document.getElementById("provincia");
+    const capInput = document.getElementById("cap");
+    const searchBtn = document.getElementById("find-address");
+    const suggestionsDiv = document.getElementById("address-suggestions");
+
+    // Funzione principale di autocompletamento
+    const handleAddressSearch = async (query) => {
+        if (!query || query.length < 3) {
+            suggestionsDiv.classList.add("d-none");
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=it&addressdetails=1&limit=5`
+            );
+            const results = await response.json();
+            showSuggestions(results);
+        } catch (error) {
+            console.error("Errore autocompletamento:", error);
+            suggestionsDiv.innerHTML = '<div class="list-group-item">Servizio temporaneamente non disponibile</div>';
+            suggestionsDiv.classList.remove("d-none");
+        }
+    };
+
+    // Mostra i suggerimenti
+    const showSuggestions = (results) => {
+        suggestionsDiv.innerHTML = '';
+        
+        if (!results || results.length === 0) {
+            suggestionsDiv.innerHTML = '<div class="list-group-item">Nessun risultato trovato</div>';
+            suggestionsDiv.classList.remove("d-none");
+            return;
+        }
+
+        results.forEach(result => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "list-group-item list-group-item-action";
+            
+            const via = result.address.road || result.address.pedestrian || '';
+            const civico = result.address.house_number || '';
+            const citta = result.address.city || result.address.town || result.address.village || '';
+            const provincia = result.address.state?.substring(0, 2) || '';
+            const cap = result.address.postcode || '';
+
+            item.innerHTML = `
+                <div class="fw-bold">${via} ${civico}</div>
+                <small>${citta} ${provincia} ${cap}</small>
+            `;
+
+            item.addEventListener("click", () => {
+                viaInput.value = via;
+                civicoInput.value = civico;
+                cittaInput.value = citta;
+                provinciaInput.value = provincia.toUpperCase();
+                capInput.value = cap;
+                suggestionsDiv.classList.add("d-none");
+            });
+
+            suggestionsDiv.appendChild(item);
+        });
+
+        suggestionsDiv.classList.remove("d-none");
+    };
+
+    // Event Listeners
+    searchBtn.addEventListener("click", () => handleAddressSearch(viaInput.value));
+    
+    viaInput.addEventListener("input", () => {
+        suggestionsDiv.classList.add("d-none");
+        clearTimeout(window.searchTimeout);
+        window.searchTimeout = setTimeout(() => {
+            handleAddressSearch(viaInput.value);
+        }, 500);
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!e.target.closest("#address-suggestions") && e.target !== viaInput && e.target !== searchBtn) {
+            suggestionsDiv.classList.add("d-none");
+        }
+    });
+});
+</script>
+
+<style>
+#address-suggestions {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+    box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.1);
+    z-index: 1000;
+    background: white;
+}
+
+#address-suggestions .list-group-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#address-suggestions .list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+#address-suggestions .fw-bold {
+    color: #212529;
+}
+
+#address-suggestions small {
+    font-size: 0.8em;
+    color: #6c757d;
+}
+</style>
+{% endblock %}

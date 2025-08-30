@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <h2 class="mb-4 text-center">Aggiorna Anagrafica da CSV</h2>
+
+    {# Blocco per la visualizzazione dei messaggi flash di Flask #}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card p-4 mx-auto" style="max-width: 600px;">
+        <p class="card-text text-muted mb-4">
+            Carica un file CSV per aggiornare i dati dell'anagrafica prodotti. Il file CSV deve avere le seguenti intestazioni (headers) esatte:
+        </p>
+        <p class="card-text text-muted mb-4">
+            `Codice Articolo`, `Descrizione`, `Prezzo`, `Prezzo Unitario`, `Brand`, `Categoria`, `Badge`, `Volantino`, `Disponibilità`, `URL Immagine`, `Href Immagine`
+            <br>
+            *Il campo `Codice Articolo` è la referenza univoca. I prezzi devono usare il punto come separatore decimale.*
+            *Il fornitore verrà selezionato dal menu a tendina sottostante, non dal file CSV.*
+        </p>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {# Questo è il token CSRF generato da Flask-WTF per sicurezza #}
+            {{ form.csrf_token }}
+
+            {# Nuovo campo per la selezione del fornitore #}
+            <div class="mb-3">
+                {{ form.cod_fornitore.label(class="form-label") }}
+                {{ form.cod_fornitore(class="form-select") }}
+                {% if form.cod_fornitore.errors %}
+                    {% for error in form.cod_fornitore.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+                <small class="form-text text-muted">Seleziona il fornitore a cui associare i prodotti nel CSV.</small>
+            </div>
+
+            {# Campo per il caricamento del file CSV #}
+            <div class="mb-3">
+                {{ form.csv_file.label(class="form-label") }}
+                {{ form.csv_file(class="form-control") }}
+                {% if form.csv_file.errors %}
+                    {% for error in form.csv_file.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+    </div>
+
+</div>
+{% endblock %}

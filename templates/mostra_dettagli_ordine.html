@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Dettagli Ordine #{{ ordine.id }}</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-info text-white">
+            Riepilogo Ordine
+        </div>
+        <div class="card-body">
+            <p><strong>Data Ordine:</strong> {{ ordine.data.strftime('%d/%m/%Y %H:%M') }}</p>
+            <p><strong>Totale Lordo Prodotti:</strong> {{ "%.2f"|format(ordine.totale_lordo) }} €</p>
+            {% if ordine.contributo_spesa %}
+                <p><strong>Contributo Spesa:</strong> {{ "%.2f"|format(ordine.contributo_spesa) }} €</p>
+            {% endif %}
+            {% if ordine.quota_associativa_mensile %}
+                <p><strong>Quota Associativa Mensile:</strong> {{ "%.2f"|format(ordine.quota_associativa_mensile) }} €</p>
+            {% endif %}
+            <p class="fw-bold"><strong>Totale Finale:</strong> {{ "%.2f"|format(ordine.totale_finale) }} €</p>
+            <p><strong>Metodo di Pagamento:</strong> {{ ordine.payment_method.capitalize() }}</p>
+            <p><strong>Stato Pagamento:</strong> 
+                {% if ordine.pagato %}
+                    <span class="badge bg-success">Pagato</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">Da Pagare in Filiale</span>
+                {% endif %}
+            </p>
+            <p><strong>Stato Consegna:</strong> 
+                {% if ordine.consegnato %}
+                    <span class="badge bg-success">Consegnato</span>
+                {% else %}
+                    <span class="badge bg-secondary">In Attesa</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white">
+            Prodotti nell'Ordine
+        </div>
+        <div class="card-body">
+            {% if dettagli_ordine %}
+            <ul class="list-group">
+                {% for dettaglio in dettagli_ordine %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    {{ dettaglio.nome_prodotto }} ({{ dettaglio.codice_articolo }})
+                    <span>{{ dettaglio.quantita }} x {{ "%.2f"|format(dettaglio.prezzo_unitario) }} € = <strong>{{ "%.2f"|format(dettaglio.quantita * dettaglio.prezzo_unitario) }} €</strong></span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-center">Nessun prodotto trovato per questo ordine.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="{{ url_for('mostra_ordini') }}" class="btn btn-secondary">Torna ai Miei Ordini</a>
+    </div>
+</div>
+{% endblock %}
